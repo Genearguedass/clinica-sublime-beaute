@@ -1,0 +1,46 @@
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #232028;
+  background: #fbfbfc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --lavender: #524364;
+  --lavender-soft: #ede9f2;
+  --mauve: #9b8aa9;
+  --linen: #f8f1fc;
+  --line: #e7e2eb;
+}
+
+* { box-sizing: border-box; }
+body { min-width: 320px; min-height: 100vh; margin: 0; }
+
+.app-shell { min-height: 100vh; }
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 18px clamp(22px, 6vw, 88px);
+  border-bottom: 1px solid var(--line);
+  background: #fbfbfc;
+}
+.brand-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #c9bfd2;
+  border-radius: 50%;
+  color: var(--lavender);
+  font-family: Georgia, serif;
+  font-size: 21px;
+}
+.brand-name { color: var(--lavender); font-family: Georgia, serif; font-size: 18px; }
+.main-content { max-width: 900px; margin: 0 auto; padding: 70px 24px; }
+.eyebrow { margin-bottom: 12px; color: var(--mauve); font-size: 10px; font-weight: 700; letter-spacing: .16em; }
+h1 { margin: 0 0 10px; color: #232028; font-family: Georgia, serif; font-size: clamp(32px, 5vw, 44px); font-weight: 500; }
+.intro-copy { color: #716b77; font-size: 14px; line-height: 1.6; }
+
+@media (max-width: 600px) {
+  .main-content { padding-top: 48px; }
+}
