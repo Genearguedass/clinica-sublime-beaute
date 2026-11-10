@@ -8,32 +8,40 @@ import PlaceholderPage from "./pages/PlaceholderPage.jsx";
 import MainLayout from "./layouts/MainLayout.jsx";
 import { getPageFromHash, modulePages } from "./routes/pageRoutes.js";
 
+// Devuelve la pantalla que corresponde a la opción seleccionada.
+function renderPage(page) {
+  switch (page) {
+    case "login":
+      return <LoginPage />;
+    case "registro":
+      return <RegistrationPage />;
+    case "perfil":
+      return <ProfilePage />;
+    case "servicios":
+      return <ServicesPage />;
+    case "home":
+      return <HomePage />;
+    default:
+      return <PlaceholderPage page={page} />;
+  }
+}
+
 function App() {
+  // Guarda la pantalla actual usando la sección de la dirección web.
   const [currentPage, setCurrentPage] = useState(() =>
     getPageFromHash(window.location.hash)
   );
 
   useEffect(() => {
+    // Actualiza la pantalla cuando se elige otra opción del menú.
     const updatePage = () => setCurrentPage(getPageFromHash(window.location.hash));
     window.addEventListener("hashchange", updatePage);
     return () => window.removeEventListener("hashchange", updatePage);
   }, []);
 
-  const page = currentPage === "login"
-    ? <LoginPage />
-    : currentPage === "registro"
-      ? <RegistrationPage />
-      : currentPage === "perfil"
-        ? <ProfilePage />
-        : currentPage === "servicios"
-          ? <ServicesPage />
-          : currentPage === "home"
-            ? <HomePage />
-            : <PlaceholderPage page={currentPage} />;
-
   return (
     <MainLayout currentPage={currentPage} modulePages={modulePages}>
-      {page}
+      {renderPage(currentPage)}
     </MainLayout>
   );
 }

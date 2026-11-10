@@ -1,3 +1,4 @@
+// Textos temporales para los módulos que todavía no tienen pantalla propia.
 const pageContent = {
   adicionales: {
     title: "Servicios adicionales",

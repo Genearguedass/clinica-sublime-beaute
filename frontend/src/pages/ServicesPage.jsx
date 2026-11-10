@@ -5,6 +5,7 @@ import lymphaticDrainagePhoto from "../assets/drenaje-linfatico.png";
 import bodyExfoliationPhoto from "../assets/exfoliacion-corporal.png";
 import laserHairRemovalPhoto from "../assets/depilacion-laser.png";
 
+// Tratamientos que se muestran en el catálogo visual.
 const serviceAreas = [
   {
     number: "01",
@@ -59,17 +60,28 @@ function ServicesPage() {
         <p>Conoce las áreas de atención estética de nuestra clínica.</p>
       </section>
 
+      {/* Cada tratamiento se presenta con su imagen y descripción. */}
       <section className="services-catalog" aria-label="Áreas de servicio">
         {serviceAreas.map((service) => (
           <article className="service-detail-card" key={service.number}>
-            <img className="service-detail-image" src={service.image} alt={service.imageAlt} />
+            <img
+              className="service-detail-image"
+              src={service.image}
+              alt={service.imageAlt}
+            />
             <div className="service-detail-content">
               <span className="service-detail-number">{service.number}</span>
               <h2>{service.title}</h2>
               <p>{service.description}</p>
               <div className="service-detail-facts">
-                <p><span>Precio base</span><strong>Consultar</strong></p>
-                <p><span>Duración</span><strong>Consultar</strong></p>
+                <p>
+                  <span>Precio base</span>
+                  <strong>Consultar</strong>
+                </p>
+                <p>
+                  <span>Duración</span>
+                  <strong>Consultar</strong>
+                </p>
               </div>
             </div>
           </article>

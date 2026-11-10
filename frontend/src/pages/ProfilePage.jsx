@@ -1,6 +1,7 @@
 function ProfilePage() {
   return (
     <section className="profile-page" aria-labelledby="profile-title">
+      {/* Encabezado de la pantalla de consulta del perfil. */}
       <header className="profile-page-heading">
         <p className="eyebrow">CUENTA PERSONAL</p>
         <h1 id="profile-title">Mi perfil</h1>
@@ -8,6 +9,7 @@ function ProfilePage() {
       </header>
 
       <div className="profile-layout">
+        {/* Indica que todavía no hay una sesión iniciada. */}
         <section className="profile-summary-card" aria-labelledby="profile-session-title">
           <span className="profile-avatar" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">
@@ -29,10 +31,22 @@ function ProfilePage() {
             </div>
           </div>
           <dl className="profile-info-list">
-            <div><dt>Nombre completo</dt><dd>Disponible al iniciar sesión</dd></div>
-            <div><dt>Correo electrónico</dt><dd>Disponible al iniciar sesión</dd></div>
-            <div><dt>Teléfono</dt><dd>Disponible al iniciar sesión</dd></div>
-            <div><dt>Rol</dt><dd>Se determina desde tu cuenta</dd></div>
+            <div>
+              <dt>Nombre completo</dt>
+              <dd>Disponible al iniciar sesión</dd>
+            </div>
+            <div>
+              <dt>Correo electrónico</dt>
+              <dd>Disponible al iniciar sesión</dd>
+            </div>
+            <div>
+              <dt>Teléfono</dt>
+              <dd>Disponible al iniciar sesión</dd>
+            </div>
+            <div>
+              <dt>Rol</dt>
+              <dd>Se determina desde tu cuenta</dd>
+            </div>
           </dl>
           <p className="profile-data-note">Los datos del perfil se consultarán desde el sistema al iniciar sesión.</p>
         </section>

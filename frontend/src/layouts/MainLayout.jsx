@@ -2,6 +2,7 @@ import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 
 function MainLayout({ currentPage, modulePages, children }) {
+  // Aplica estilos distintos al contenido de Inicio y de Iniciar sesión.
   const mainClasses = [
     "main-content",
     currentPage === "login" ? "login-main-content" : "",
@@ -11,6 +12,7 @@ function MainLayout({ currentPage, modulePages, children }) {
   return (
     <div className="app-shell">
       <Navbar currentPage={currentPage} modulePages={modulePages} />
+      {/* Aquí se muestra el contenido de la página seleccionada. */}
       <main className={mainClasses}>{children}</main>
       <Footer />
     </div>

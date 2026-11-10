@@ -42,7 +42,9 @@ function LoginPage() {
 
           <button type="submit">Iniciar sesión</button>
         </form>
-        <p className="register-login-link">¿No tienes cuenta? <a href="#registro">Regístrate</a></p>
+        <p className="register-login-link">
+          ¿No tienes cuenta? <a href="#registro">Regístrate</a>
+        </p>
       </div>
     </section>
   );

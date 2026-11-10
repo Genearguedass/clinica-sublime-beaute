@@ -14,21 +14,32 @@ function Navbar({ currentPage, modulePages }) {
       </a>
       <nav className="site-nav" aria-label="Navegación principal">
         <a className={currentPage === "home" ? "is-active" : ""} href="#inicio">Inicio</a>
-        {currentPage !== "login" && <>
-          <details className="module-nav">
-            <summary className={modulePages.includes(currentPage) ? "is-active" : ""}>Módulos</summary>
-            <div className="module-menu">
-              {modulePages.map((page) => (
-                <a className={currentPage === page ? "is-active" : ""} href={`#${page}`} key={page}>
-                  {page.charAt(0).toUpperCase() + page.slice(1)}
-                </a>
-              ))}
-            </div>
-          </details>
-        </>}
-        {currentPage === "login"
-          ? <a href="#inicio">Volver al inicio</a>
-          : <a className="login-nav-link" href="#login">Iniciar sesión</a>}
+        {currentPage !== "login" && (
+          <>
+            {/* Agrupa los módulos para mantener el menú compacto. */}
+            <details className="module-nav">
+              <summary className={modulePages.includes(currentPage) ? "is-active" : ""}>
+                Módulos
+              </summary>
+              <div className="module-menu">
+                {modulePages.map((page) => (
+                  <a
+                    className={currentPage === page ? "is-active" : ""}
+                    href={`#${page}`}
+                    key={page}
+                  >
+                    {page.charAt(0).toUpperCase() + page.slice(1)}
+                  </a>
+                ))}
+              </div>
+            </details>
+          </>
+        )}
+        {currentPage === "login" ? (
+          <a href="#inicio">Volver al inicio</a>
+        ) : (
+          <a className="login-nav-link" href="#login">Iniciar sesión</a>
+        )}
       </nav>
     </header>
   );

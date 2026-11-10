@@ -3,12 +3,13 @@ import treatmentPhoto from "../assets/tratamiento-facial.png";
 function HomePage() {
   return (
     <div className="home-page">
+      {/* Presentación principal de la clínica. */}
       <section className="home-hero" id="inicio" aria-labelledby="home-title">
         <div className="hero-copy">
           <p className="eyebrow">MEDICINA ESTÉTICA · CUIDADO PERSONAL</p>
           <h1 id="home-title">Belleza y bienestar, en armonía.</h1>
           <p className="hero-description">
-            Te damos la bienvenida a Sublime Beauté. Conoce los tratamientos,
+            Te damos la bienvenida a Sublime Beauté. Conoce los tratamientos y
             opciones de atención de la clínica.
           </p>
           <div className="hero-actions">
@@ -25,7 +26,12 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="services-section" id="tratamientos" aria-labelledby="services-title">
+      {/* Resumen de las áreas principales de atención. */}
+      <section
+        className="services-section"
+        id="tratamientos"
+        aria-labelledby="services-title"
+      >
         <div className="section-heading">
           <div>
             <p className="eyebrow">SUBLIME BEAUTÉ</p>
@@ -53,10 +59,14 @@ function HomePage() {
       </section>
 
       <div className="details-grid">
+        {/* Información general de la clínica. */}
         <section className="clinic-section" id="clinica">
           <p className="eyebrow">LA CLÍNICA</p>
           <h2>Una experiencia de cuidado personal.</h2>
-          <p>Sublime Beauté combina medicina estética, atención profesional y cuidado personal.</p>
+          <p>
+            Sublime Beauté combina medicina estética, atención profesional y
+            cuidado personal.
+          </p>
         </section>
       </div>
     </div>

@@ -1,6 +1,7 @@
 function Footer() {
   return (
     <footer className="site-footer">
+      {/* Presenta información de la clínica, enlaces y formas de contacto. */}
       <div className="site-footer-grid">
         <section className="site-footer-brand" aria-label="Acerca de la clínica">
           <h2>SUBLIME BEAUTÉ</h2>
@@ -16,14 +17,34 @@ function Footer() {
           <h3>Contacto</h3>
           <a className="site-footer-contact" href="tel:+50688738222">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-              <path d="M7.2 3.8 9.4 7l-1.5 1.7a14.3 14.3 0 0 0 7.4 7.4l1.7-1.5 3.2 2.2-.8 3a1.5 1.5 0 0 1-1.7 1.1A18.5 18.5 0 0 1 3.2 6.3a1.5 1.5 0 0 1 1.1-1.7l2.9-.8Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+              <path
+                d="M7.2 3.8 9.4 7l-1.5 1.7a14.3 14.3 0 0 0 7.4 7.4l1.7-1.5 3.2 2.2-.8 3a1.5 1.5 0 0 1-1.7 1.1A18.5 18.5 0 0 1 3.2 6.3a1.5 1.5 0 0 1 1.1-1.7l2.9-.8Z"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
             <span>+506 8873-8222</span>
           </a>
           <a className="site-footer-contact" href="mailto:sublimebeaute.citas@gmail.com">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-              <rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke="currentColor" strokeWidth="1.7" />
-              <path d="m4.5 7 7.5 5.5L19.5 7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+              <rect
+                x="3.5"
+                y="5.5"
+                width="17"
+                height="13"
+                rx="2"
+                stroke="currentColor"
+                strokeWidth="1.7"
+              />
+              <path
+                d="m4.5 7 7.5 5.5L19.5 7"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
             <span>sublimebeaute.citas@gmail.com</span>
           </a>
