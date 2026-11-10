@@ -35,7 +35,7 @@ function App() {
   return (
     <div className="app-shell">
       <Navbar currentPage={currentPage} modulePages={modulePages} />
-      <main className={`main-content${currentPage === "login" ? " login-main-content" : ""}`}>
+      <main className={`main-content${currentPage === "login" ? " login-main-content" : ""}${currentPage === "home" ? " home-main-content" : ""}`}>
         {currentPage === "login"
           ? <LoginPage />
           : currentPage === "servicios"
