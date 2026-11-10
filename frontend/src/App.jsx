@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import HomePage from "./pages/HomePage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import RegistrationPage from "./pages/RegistrationPage.jsx";
 import ServicesPage from "./pages/ServicesPage.jsx";
 import PlaceholderPage from "./pages/PlaceholderPage.jsx";
 import Navbar from "./components/Navbar.jsx";
@@ -38,7 +39,9 @@ function App() {
       <main className={`main-content${currentPage === "login" ? " login-main-content" : ""}${currentPage === "home" ? " home-main-content" : ""}`}>
         {currentPage === "login"
           ? <LoginPage />
-          : currentPage === "servicios"
+          : currentPage === "registro"
+            ? <RegistrationPage />
+            : currentPage === "servicios"
             ? <ServicesPage />
             : currentPage === "home"
               ? <HomePage />

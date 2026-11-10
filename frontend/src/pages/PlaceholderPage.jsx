@@ -1,8 +1,4 @@
 const pageContent = {
-  registro: {
-    title: "Registro de clientes",
-    description: "Aquí estará el formulario para registrar nuevos clientes.",
-  },
   perfil: {
     title: "Perfil",
     description: "Aquí se mostrará la información del usuario que inició sesión.",
