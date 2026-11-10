@@ -147,3 +147,19 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Frontend React + Vite
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.vite/
+/frontend/.env
+/frontend/.env.*
+!/frontend/.env.example
+
+# API local files and generated output
+/api/node_modules/
+/api/dist/
+/api/logs/
+/api/.env
+/api/.env.*
+!/api/.env.example
