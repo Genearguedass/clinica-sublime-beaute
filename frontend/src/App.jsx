@@ -5,53 +5,36 @@ import RegistrationPage from "./pages/RegistrationPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import ServicesPage from "./pages/ServicesPage.jsx";
 import PlaceholderPage from "./pages/PlaceholderPage.jsx";
-import Navbar from "./components/Navbar.jsx";
-import Footer from "./components/Footer.jsx";
-
-const modulePages = [
-  "registro",
-  "perfil",
-  "servicios",
-  "adicionales",
-  "empleados",
-  "horarios",
-  "restricciones",
-  "citas",
-];
+import MainLayout from "./layouts/MainLayout.jsx";
+import { getPageFromHash, modulePages } from "./routes/pageRoutes.js";
 
 function App() {
-  const getPage = () => {
-    const page = window.location.hash.slice(1);
-    return ["home", "login", ...modulePages].includes(page)
-      ? page
-      : "home";
-  };
-  const [currentPage, setCurrentPage] = useState(getPage);
+  const [currentPage, setCurrentPage] = useState(() =>
+    getPageFromHash(window.location.hash)
+  );
 
   useEffect(() => {
-    const updatePage = () => setCurrentPage(getPage());
+    const updatePage = () => setCurrentPage(getPageFromHash(window.location.hash));
     window.addEventListener("hashchange", updatePage);
     return () => window.removeEventListener("hashchange", updatePage);
   }, []);
 
+  const page = currentPage === "login"
+    ? <LoginPage />
+    : currentPage === "registro"
+      ? <RegistrationPage />
+      : currentPage === "perfil"
+        ? <ProfilePage />
+        : currentPage === "servicios"
+          ? <ServicesPage />
+          : currentPage === "home"
+            ? <HomePage />
+            : <PlaceholderPage page={currentPage} />;
+
   return (
-    <div className="app-shell">
-      <Navbar currentPage={currentPage} modulePages={modulePages} />
-      <main className={`main-content${currentPage === "login" ? " login-main-content" : ""}${currentPage === "home" ? " home-main-content" : ""}`}>
-        {currentPage === "login"
-          ? <LoginPage />
-          : currentPage === "registro"
-            ? <RegistrationPage />
-            : currentPage === "perfil"
-              ? <ProfilePage />
-            : currentPage === "servicios"
-            ? <ServicesPage />
-            : currentPage === "home"
-              ? <HomePage />
-              : <PlaceholderPage page={currentPage} />}
-      </main>
-      <Footer />
-    </div>
+    <MainLayout currentPage={currentPage} modulePages={modulePages}>
+      {page}
+    </MainLayout>
   );
 }
 
