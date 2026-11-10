@@ -127,6 +127,27 @@ a { color: inherit; text-decoration: none; }
 .placeholder-page .eyebrow { margin-bottom: 8px; }
 .placeholder-page h1 { margin-bottom: 10px; color: var(--coffee); font-size: clamp(28px, 4vw, 36px); }
 .placeholder-page > p:last-child { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.profile-page { max-width: 1000px; margin: 10px auto 0; }
+.profile-page-heading { margin-bottom: 24px; }
+.profile-page-heading .eyebrow { margin-bottom: 7px; }
+.profile-page-heading h1 { margin-bottom: 7px; color: var(--coffee); font-size: clamp(30px, 4vw, 40px); }
+.profile-page-heading > p:last-child { margin-bottom: 0; color: var(--muted); font-size: 14px; }
+.profile-layout { display: grid; grid-template-columns: minmax(230px, .8fr) minmax(0, 1.5fr); align-items: start; gap: 18px; }
+.profile-summary-card, .profile-details-card { padding: 26px; border: 1px solid var(--line); border-radius: 10px; background: #fffdfa; }
+.profile-summary-card { display: flex; flex-direction: column; align-items: flex-start; }
+.profile-avatar { display: grid; width: 58px; height: 58px; place-items: center; margin-bottom: 16px; border: 1px solid #dfd1c4; border-radius: 50%; background: var(--linen); color: #9b6c66; }
+.profile-avatar svg { width: 30px; height: 30px; }
+.profile-session-status { margin-bottom: 12px; padding: 5px 9px; border-radius: 999px; background: var(--rose-soft); color: #8e6662; font-size: 11px; font-weight: 700; }
+.profile-summary-card h2, .profile-details-card h2 { margin-bottom: 8px; color: var(--coffee); font-size: 19px; }
+.profile-summary-card > p { margin-bottom: 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.profile-login-link { display: inline-flex; min-height: 40px; align-items: center; padding: 0 15px; border-radius: 999px; background: var(--rose); color: #fff; font-size: 12px; font-weight: 650; }
+.profile-login-link:hover { background: #a77573; }
+.profile-details-heading .eyebrow { margin-bottom: 7px; }
+.profile-info-list { display: grid; margin: 18px 0 0; }
+.profile-info-list > div { display: grid; grid-template-columns: minmax(130px, .8fr) minmax(0, 1.2fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.profile-info-list dt { color: var(--muted); font-size: 12px; }
+.profile-info-list dd { margin: 0; color: #a89d95; font-size: 12px; }
+.profile-data-note { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .eyebrow { margin-bottom: 12px; color: var(--rose); font-size: 10px; font-weight: 700; letter-spacing: .16em; }
 .home-hero {
   display: grid;
@@ -227,6 +248,9 @@ a { color: inherit; text-decoration: none; }
   .service-detail-card { flex-basis: auto; width: 100%; }
   .service-detail-content { padding: 18px; }
   .placeholder-page { min-height: 200px; margin: 20px auto; padding: 24px 20px; }
+  .profile-layout { grid-template-columns: 1fr; gap: 12px; }
+  .profile-summary-card, .profile-details-card { padding: 21px; }
+  .profile-info-list > div { grid-template-columns: 1fr; gap: 5px; }
   .home-hero { grid-template-columns: 1fr; }
   .hero-copy { padding: 30px 23px; }
   .hero-copy h1 { font-size: 38px; }

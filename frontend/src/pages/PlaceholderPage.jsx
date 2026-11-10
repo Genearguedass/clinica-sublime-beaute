@@ -1,8 +1,4 @@
 const pageContent = {
-  perfil: {
-    title: "Perfil",
-    description: "Aquí se mostrará la información del usuario que inició sesión.",
-  },
   adicionales: {
     title: "Servicios adicionales",
     description: "Aquí se consultarán y administrarán los servicios adicionales.",
