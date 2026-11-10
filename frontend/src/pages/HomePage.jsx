@@ -12,7 +12,7 @@ function HomePage() {
             especialidades y opciones de atención de la clínica.
           </p>
           <div className="hero-actions">
-            <a className="hero-link hero-link-primary" href="#tratamientos">Explorar tratamientos</a>
+            <a className="hero-link hero-link-primary" href="#servicios">Explorar tratamientos</a>
             <a className="hero-link hero-link-secondary" href="#especialidades">Ver especialidades</a>
           </div>
         </div>

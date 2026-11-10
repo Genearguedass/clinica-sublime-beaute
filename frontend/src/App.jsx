@@ -2,12 +2,18 @@ import { useEffect, useState } from "react";
 import clinicLogo from "./assets/logo-clinica.png";
 import HomePage from "./pages/HomePage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import ServicesPage from "./pages/ServicesPage.jsx";
 
 function App() {
-  const [isLoginPage, setIsLoginPage] = useState(() => window.location.hash === "#login");
+  const getPage = () => {
+    if (window.location.hash === "#login") return "login";
+    if (window.location.hash === "#servicios") return "services";
+    return "home";
+  };
+  const [currentPage, setCurrentPage] = useState(getPage);
 
   useEffect(() => {
-    const updatePage = () => setIsLoginPage(window.location.hash === "#login");
+    const updatePage = () => setCurrentPage(getPage());
     window.addEventListener("hashchange", updatePage);
     return () => window.removeEventListener("hashchange", updatePage);
   }, []);
@@ -21,27 +27,27 @@ function App() {
           </span>
           <span className="brand-copy">
             <span className="brand-name">SUBLIME BEAUTÉ</span>
-            <span className="brand-tagline">Beauty &amp; Aesthetics</span>
+            <span className="brand-tagline">Belleza y estética</span>
           </span>
         </a>
         <nav className="site-nav" aria-label="Navegación principal">
-          <a className={!isLoginPage ? "is-active" : ""} href="#inicio">Inicio</a>
-          {!isLoginPage && <>
-            <a href="#tratamientos">Tratamientos</a>
+          <a className={currentPage === "home" ? "is-active" : ""} href="#inicio">Inicio</a>
+          {currentPage !== "login" && <>
+            <a className={currentPage === "services" ? "is-active" : ""} href="#servicios">Tratamientos</a>
             <a href="#especialidades">Especialidades</a>
             <a href="#contacto">Contacto</a>
           </>}
-          {isLoginPage
+          {currentPage === "login"
             ? <a href="#inicio">Volver al inicio</a>
             : <a className="login-nav-link" href="#login">Iniciar sesión</a>}
         </nav>
       </header>
-      <main className={`main-content${isLoginPage ? " login-main-content" : ""}`}>
-        {isLoginPage ? <LoginPage /> : <HomePage />}
+      <main className={`main-content${currentPage === "login" ? " login-main-content" : ""}`}>
+        {currentPage === "login" ? <LoginPage /> : currentPage === "services" ? <ServicesPage /> : <HomePage />}
       </main>
       <footer className="site-footer">
         <span>SUBLIME BEAUTÉ</span>
-        <span>Beauty &amp; Aesthetics</span>
+        <span>Belleza y estética</span>
       </footer>
     </div>
   );
