@@ -703,6 +703,29 @@ a {
   font-size: 11px;
   font-weight: 700;
 }
+.profile-session-status.is-active {
+  background: #e8f2e7;
+  color: #4f7650;
+}
+.profile-message {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fffdfa;
+  color: var(--coffee);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.profile-error {
+  border-color: #e5b8b2;
+  color: #8f3f38;
+}
+.profile-message button, .profile-message a {
+  margin-right: 14px;
+  color: #8e6662;
+  font-weight: 650;
+  text-decoration: underline;
+}
 .profile-summary-card h2, .profile-details-card h2 {
   margin-bottom: 8px;
   color: var(--coffee);
