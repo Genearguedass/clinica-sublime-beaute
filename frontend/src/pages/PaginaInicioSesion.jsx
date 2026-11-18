@@ -1,7 +1,39 @@
+import { useState } from "react";
 import loginTreatmentPhoto from "../assets/tratamiento-estetico-login.png";
+import { enviarApi } from "../services/api.js";
 
 function PaginaInicioSesion() {
-  const handleSubmit = (event) => event.preventDefault();
+  const [cargando, setCargando] = useState(false);
+  const [mensaje, setMensaje] = useState("");
+  const [hayError, setHayError] = useState(false);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setCargando(true);
+    setMensaje("");
+    setHayError(false);
+
+    const formulario = new FormData(event.currentTarget);
+
+    try {
+      const resultado = await enviarApi("/usuarios/login", {
+        correo: formulario.get("correo"),
+        password: formulario.get("password"),
+      });
+
+      if (!resultado.token) {
+        throw new Error("El API no devolvió un token de sesión.");
+      }
+
+      sessionStorage.setItem("tokenAcceso", resultado.token);
+      setMensaje("Inicio de sesión correcto. Tu sesión está activa.");
+    } catch (errorInicioSesion) {
+      setHayError(true);
+      setMensaje(errorInicioSesion.message);
+    } finally {
+      setCargando(false);
+    }
+  };
 
   return (
     <section className="login-page" aria-labelledby="login-title">
@@ -23,7 +55,7 @@ function PaginaInicioSesion() {
           <label htmlFor="login-email">Correo electrónico</label>
           <input
             id="login-email"
-            name="email"
+            name="correo"
             type="email"
             autoComplete="username"
             placeholder="nombre@correo.com"
@@ -40,8 +72,18 @@ function PaginaInicioSesion() {
             required
           />
 
-          <button type="submit">Iniciar sesión</button>
+          <button type="submit" disabled={cargando}>
+            {cargando ? "Ingresando…" : "Iniciar sesión"}
+          </button>
         </form>
+        {mensaje && (
+          <p
+            className={`login-feedback ${hayError ? "has-error" : "has-success"}`}
+            role={hayError ? "alert" : "status"}
+          >
+            {mensaje}
+          </p>
+        )}
         <p className="register-login-link">
           ¿No tienes cuenta? <a href="#registro">Regístrate</a>
         </p>

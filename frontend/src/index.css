@@ -262,6 +262,25 @@ a {
 .login-form button:hover {
   background: #a77573;
 }
+.login-form button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+.login-feedback {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.login-feedback.has-error {
+  background: #f5e8e6;
+  color: #8f3f37;
+}
+.login-feedback.has-success {
+  background: #edf3e9;
+  color: #496d46;
+}
 .register-page {
   width: min(1040px, 100%);
   grid-template-columns: minmax(280px, .8fr) minmax(0, 1.2fr);
