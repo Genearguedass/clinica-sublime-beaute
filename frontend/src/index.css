@@ -530,6 +530,11 @@ a {
   color: var(--muted);
   font-size: 11px;
 }
+.schedule-time {
+  color: var(--coffee) !important;
+  font-size: 15px !important;
+  font-weight: 650;
+}
 .service-detail-card h2 {
   margin-bottom: 8px;
   color: var(--coffee);
