@@ -1,9 +1,5 @@
 // Textos temporales para los módulos que todavía no tienen pantalla propia.
 const pageContent = {
-  adicionales: {
-    title: "Servicios adicionales",
-    description: "Aquí se consultarán y administrarán los servicios adicionales.",
-  },
   empleados: {
     title: "Empleados",
     description: "Aquí se consultará y administrará la información del personal.",

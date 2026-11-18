@@ -4,6 +4,7 @@ import LoginPage from "./pages/LoginPage.jsx";
 import RegistrationPage from "./pages/RegistrationPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import ServicesPage from "./pages/ServicesPage.jsx";
+import AddOnsPage from "./pages/AddOnsPage.jsx";
 import PlaceholderPage from "./pages/PlaceholderPage.jsx";
 import MainLayout from "./layouts/MainLayout.jsx";
 import { getPageFromHash, modulePages } from "./routes/pageRoutes.js";
@@ -19,6 +20,8 @@ function renderPage(page) {
       return <ProfilePage />;
     case "servicios":
       return <ServicesPage />;
+    case "adicionales":
+      return <AddOnsPage />;
     case "home":
       return <HomePage />;
     default:

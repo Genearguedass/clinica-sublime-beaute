@@ -1,0 +1,103 @@
+import { useEffect, useState } from "react";
+import { obtenerServiciosAdicionales } from "../services/catalogosService.js";
+
+function mostrarPrecio(precio) {
+  const monto = Number(precio);
+
+  if (!Number.isFinite(monto)) {
+    return "No disponible";
+  }
+
+  return new Intl.NumberFormat("es-CR", {
+    style: "currency",
+    currency: "CRC",
+    maximumFractionDigits: 0,
+  }).format(monto);
+}
+
+function AddOnsPage() {
+  const [adicionales, setAdicionales] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+  const [intento, setIntento] = useState(0);
+
+  useEffect(() => {
+    let sigueActivo = true;
+
+    async function cargarAdicionales() {
+      setCargando(true);
+      setError("");
+
+      try {
+        const datos = await obtenerServiciosAdicionales();
+        if (sigueActivo) {
+          setAdicionales(datos);
+        }
+      } catch (errorConsulta) {
+        if (sigueActivo) {
+          setError(errorConsulta.message);
+        }
+      } finally {
+        if (sigueActivo) {
+          setCargando(false);
+        }
+      }
+    }
+
+    cargarAdicionales();
+
+    return () => {
+      sigueActivo = false;
+    };
+  }, [intento]);
+
+  return (
+    <div className="services-page">
+      <section className="services-page-intro" aria-labelledby="addons-title">
+        <p className="eyebrow">SUBLIME BEAUTÉ · SERVICIOS</p>
+        <h1 id="addons-title">Servicios adicionales</h1>
+        <p>Opciones que puedes agregar a tu cita.</p>
+      </section>
+
+      {cargando ? (
+        <p className="services-message" role="status">Cargando servicios adicionales…</p>
+      ) : error ? (
+        <div className="services-message services-error" role="alert">
+          <p>No se pudieron cargar los servicios adicionales: {error}</p>
+          <button type="button" onClick={() => setIntento(intento + 1)}>
+            Intentar de nuevo
+          </button>
+        </div>
+      ) : adicionales.length === 0 ? (
+        <p className="services-message">
+          No hay servicios adicionales registrados por el momento.
+        </p>
+      ) : (
+        <section className="services-catalog" aria-label="Servicios adicionales disponibles">
+          {adicionales.map((adicional, indice) => (
+            <article className="service-detail-card" key={adicional.id}>
+              <div className="service-detail-content">
+                <span className="service-detail-number">
+                  {String(indice + 1).padStart(2, "0")}
+                </span>
+                <span className={`service-status ${adicional.activo ? "is-active" : "is-inactive"}`}>
+                  {adicional.activo ? "Activo" : "Inactivo"}
+                </span>
+                <h2>{adicional.nombre}</h2>
+                <p>{adicional.descripcion}</p>
+                <div className="service-detail-facts">
+                  <p>
+                    <span>Precio</span>
+                    <strong>{mostrarPrecio(adicional.precio)}</strong>
+                  </p>
+                </div>
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
+    </div>
+  );
+}
+
+export default AddOnsPage;
