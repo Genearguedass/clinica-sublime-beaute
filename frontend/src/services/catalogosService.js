@@ -1,0 +1,41 @@
+import { consultarApi } from "./api.js";
+
+// Obtiene los servicios disponibles en el API.
+export function obtenerServicios() {
+  return consultarApi("/servicios");
+}
+
+// Obtiene los servicios adicionales registrados.
+export function obtenerServiciosAdicionales() {
+  return consultarApi("/servicios-adicionales");
+}
+
+// Obtiene los empleados registrados.
+export function obtenerEmpleados() {
+  return consultarApi("/empleados");
+}
+
+// Obtiene los horarios de atención.
+export function obtenerHorarios() {
+  return consultarApi("/horarios-atencion");
+}
+
+// Obtiene las restricciones de horario.
+export function obtenerRestricciones() {
+  return consultarApi("/restricciones-horario");
+}
+
+// Obtiene los roles definidos por el API.
+export function obtenerRoles() {
+  return consultarApi("/roles");
+}
+
+// Obtiene las especialidades definidas por el API.
+export function obtenerEspecialidades() {
+  return consultarApi("/especialidades");
+}
+
+// Obtiene los estados permitidos para las citas.
+export function obtenerEstadosCita() {
+  return consultarApi("/estados-cita");
+}
