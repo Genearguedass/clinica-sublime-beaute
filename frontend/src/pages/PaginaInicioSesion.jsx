@@ -1,6 +1,6 @@
 import loginTreatmentPhoto from "../assets/tratamiento-estetico-login.png";
 
-function LoginPage() {
+function PaginaInicioSesion() {
   const handleSubmit = (event) => event.preventDefault();
 
   return (
@@ -50,4 +50,4 @@ function LoginPage() {
   );
 }
 
-export default LoginPage;
+export default PaginaInicioSesion;

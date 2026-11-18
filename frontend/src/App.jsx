@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import HomePage from "./pages/HomePage.jsx";
-import LoginPage from "./pages/LoginPage.jsx";
-import RegistrationPage from "./pages/RegistrationPage.jsx";
-import ProfilePage from "./pages/ProfilePage.jsx";
-import ServicesPage from "./pages/ServicesPage.jsx";
-import AddOnsPage from "./pages/AddOnsPage.jsx";
-import PlaceholderPage from "./pages/PlaceholderPage.jsx";
+import PaginaInicio from "./pages/PaginaInicio.jsx";
+import PaginaInicioSesion from "./pages/PaginaInicioSesion.jsx";
+import PaginaRegistro from "./pages/PaginaRegistro.jsx";
+import PaginaPerfil from "./pages/PaginaPerfil.jsx";
+import PaginaServicios from "./pages/PaginaServicios.jsx";
+import PaginaServiciosAdicionales from "./pages/PaginaServiciosAdicionales.jsx";
+import PaginaProvisional from "./pages/PaginaProvisional.jsx";
 import MainLayout from "./layouts/MainLayout.jsx";
 import { getPageFromHash, modulePages } from "./routes/pageRoutes.js";
 
@@ -13,19 +13,19 @@ import { getPageFromHash, modulePages } from "./routes/pageRoutes.js";
 function renderPage(page) {
   switch (page) {
     case "login":
-      return <LoginPage />;
+      return <PaginaInicioSesion />;
     case "registro":
-      return <RegistrationPage />;
+      return <PaginaRegistro />;
     case "perfil":
-      return <ProfilePage />;
+      return <PaginaPerfil />;
     case "servicios":
-      return <ServicesPage />;
+      return <PaginaServicios />;
     case "adicionales":
-      return <AddOnsPage />;
+      return <PaginaServiciosAdicionales />;
     case "home":
-      return <HomePage />;
+      return <PaginaInicio />;
     default:
-      return <PlaceholderPage page={page} />;
+      return <PaginaProvisional page={page} />;
   }
 }
 

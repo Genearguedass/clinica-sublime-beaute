@@ -58,7 +58,7 @@ function mostrarDuracion(minutos) {
   return minutosRestantes ? `${horas} h ${minutosRestantes} min` : `${horas} h`;
 }
 
-function ServicesPage() {
+function PaginaServicios() {
   const [servicios, setServicios] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
@@ -152,4 +152,4 @@ function ServicesPage() {
   );
 }
 
-export default ServicesPage;
+export default PaginaServicios;

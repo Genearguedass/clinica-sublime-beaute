@@ -18,7 +18,7 @@ const pageContent = {
   },
 };
 
-function PlaceholderPage({ page }) {
+function PaginaProvisional({ page }) {
   const content = pageContent[page];
 
   if (!content) return null;
@@ -32,4 +32,4 @@ function PlaceholderPage({ page }) {
   );
 }
 
-export default PlaceholderPage;
+export default PaginaProvisional;

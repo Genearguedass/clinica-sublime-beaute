@@ -1,6 +1,6 @@
 import treatmentPhoto from "../assets/tratamiento-facial.png";
 
-function HomePage() {
+function PaginaInicio() {
   return (
     <div className="home-page">
       {/* Presentación principal de la clínica. */}
@@ -73,4 +73,4 @@ function HomePage() {
   );
 }
 
-export default HomePage;
+export default PaginaInicio;

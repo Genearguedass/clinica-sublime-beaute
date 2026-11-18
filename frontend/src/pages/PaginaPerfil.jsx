@@ -1,4 +1,4 @@
-function ProfilePage() {
+function PaginaPerfil() {
   return (
     <section className="profile-page" aria-labelledby="profile-title">
       {/* Encabezado de la pantalla de consulta del perfil. */}
@@ -55,4 +55,4 @@ function ProfilePage() {
   );
 }
 
-export default ProfilePage;
+export default PaginaPerfil;

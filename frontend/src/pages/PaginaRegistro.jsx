@@ -1,7 +1,7 @@
 import { useState } from "react";
 import registrationPhoto from "../assets/tratamiento-estetico-login.png";
 
-function RegistrationPage() {
+function PaginaRegistro() {
   const [feedback, setFeedback] = useState("");
 
   const handleSubmit = (event) => {
@@ -141,4 +141,4 @@ function RegistrationPage() {
   );
 }
 
-export default RegistrationPage;
+export default PaginaRegistro;

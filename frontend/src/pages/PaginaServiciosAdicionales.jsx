@@ -15,7 +15,7 @@ function mostrarPrecio(precio) {
   }).format(monto);
 }
 
-function AddOnsPage() {
+function PaginaServiciosAdicionales() {
   const [adicionales, setAdicionales] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
@@ -100,4 +100,4 @@ function AddOnsPage() {
   );
 }
 
-export default AddOnsPage;
+export default PaginaServiciosAdicionales;
