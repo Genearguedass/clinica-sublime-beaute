@@ -448,6 +448,88 @@ a {
   background: #f5e8e6;
   color: #945d56;
 }
+.employees-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 18px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.employee-card {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffdfa;
+  box-shadow: 0 4px 6px -1px rgba(62, 50, 46, .08);
+}
+.employee-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.employee-avatar {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--rose-soft);
+  color: #8e6662;
+  font-size: 18px;
+  font-weight: 700;
+}
+.employee-card-heading .service-status {
+  margin: 0;
+}
+.employee-card h2 {
+  margin-bottom: 5px;
+  color: var(--coffee);
+  font-size: 18px;
+}
+.employee-specialty {
+  margin-bottom: 10px;
+  color: #8e6662;
+  font-size: 12px;
+  font-weight: 650;
+}
+.employee-description {
+  min-height: 42px;
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.employee-services {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.employee-services h3 {
+  margin-bottom: 9px;
+  color: var(--coffee);
+  font-size: 12px;
+}
+.employee-services ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.employee-services li {
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: var(--rose-soft);
+  color: var(--coffee);
+  font-size: 10px;
+}
+.employee-services > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
 .service-detail-card h2 {
   margin-bottom: 8px;
   color: var(--coffee);

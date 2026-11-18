@@ -1,9 +1,5 @@
 // Textos temporales para los módulos que todavía no tienen pantalla propia.
 const pageContent = {
-  empleados: {
-    title: "Empleados",
-    description: "Aquí se consultará y administrará la información del personal.",
-  },
   horarios: {
     title: "Horarios",
     description: "Aquí se consultarán los horarios de atención.",

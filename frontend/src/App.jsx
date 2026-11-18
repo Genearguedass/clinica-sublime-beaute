@@ -5,6 +5,7 @@ import PaginaRegistro from "./pages/PaginaRegistro.jsx";
 import PaginaPerfil from "./pages/PaginaPerfil.jsx";
 import PaginaServicios from "./pages/PaginaServicios.jsx";
 import PaginaServiciosAdicionales from "./pages/PaginaServiciosAdicionales.jsx";
+import PaginaEmpleados from "./pages/PaginaEmpleados.jsx";
 import PaginaProvisional from "./pages/PaginaProvisional.jsx";
 import MainLayout from "./layouts/MainLayout.jsx";
 import { getPageFromHash, modulePages } from "./routes/pageRoutes.js";
@@ -22,6 +23,8 @@ function renderPage(page) {
       return <PaginaServicios />;
     case "adicionales":
       return <PaginaServiciosAdicionales />;
+    case "empleados":
+      return <PaginaEmpleados />;
     case "home":
       return <PaginaInicio />;
     default:
