@@ -535,6 +535,28 @@ a {
   font-size: 15px !important;
   font-weight: 650;
 }
+.restriction-date {
+  margin-bottom: 7px !important;
+  color: var(--muted) !important;
+  font-size: 12px !important;
+  text-transform: capitalize;
+}
+.restriction-details {
+  display: grid;
+  gap: 7px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.restriction-details p {
+  margin: 0 !important;
+  color: var(--muted) !important;
+  font-size: 11px !important;
+  line-height: 1.55 !important;
+}
+.restriction-details strong {
+  color: var(--coffee);
+}
 .service-detail-card h2 {
   margin-bottom: 8px;
   color: var(--coffee);

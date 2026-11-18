@@ -1,9 +1,5 @@
 // Textos temporales para los módulos que todavía no tienen pantalla propia.
 const pageContent = {
-  restricciones: {
-    title: "Restricciones",
-    description: "Aquí se consultarán las restricciones registradas.",
-  },
   citas: {
     title: "Citas",
     description: "Aquí se consultarán y administrarán las citas de la clínica.",
