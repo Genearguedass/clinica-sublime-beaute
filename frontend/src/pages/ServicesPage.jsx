@@ -1,57 +1,99 @@
+import { useEffect, useState } from "react";
 import deepFacialCleansingPhoto from "../assets/limpieza-facial-profunda.png";
 import radiofrequencyFacialPhoto from "../assets/radiofrecuencia-facial.png";
 import relaxingMassagePhoto from "../assets/masaje-relajante.png";
 import lymphaticDrainagePhoto from "../assets/drenaje-linfatico.png";
 import bodyExfoliationPhoto from "../assets/exfoliacion-corporal.png";
 import laserHairRemovalPhoto from "../assets/depilacion-laser.png";
+import genericTreatmentPhoto from "../assets/tratamiento-facial.png";
+import { obtenerUrlImagen } from "../services/api.js";
+import { obtenerServicios } from "../services/catalogosService.js";
 
-// Tratamientos que se muestran en el catálogo visual.
-const serviceAreas = [
-  {
-    number: "01",
-    title: "Limpieza facial profunda",
-    description: "Limpieza y cuidado facial en un espacio clínico y profesional.",
-    image: deepFacialCleansingPhoto,
-    imageAlt: "Profesional aplicando una mascarilla durante una limpieza facial profunda.",
-  },
-  {
-    number: "02",
-    title: "Radiofrecuencia facial",
-    description: "Tratamiento facial realizado con un equipo de radiofrecuencia.",
-    image: radiofrequencyFacialPhoto,
-    imageAlt: "Profesional aplicando radiofrecuencia en el rostro de una paciente.",
-  },
-  {
-    number: "03",
-    title: "Masaje relajante",
-    description: "Masaje corporal en un ambiente tranquilo para disfrutar de un momento de relajación.",
-    image: relaxingMassagePhoto,
-    imageAlt: "Profesional realizando un masaje relajante en la espalda de una paciente.",
-  },
-  {
-    number: "04",
-    title: "Drenaje linfático",
-    description: "Masaje corporal con movimientos suaves y rítmicos en un entorno profesional.",
-    image: lymphaticDrainagePhoto,
-    imageAlt: "Profesional realizando un masaje de drenaje linfático en el abdomen de una paciente.",
-  },
-  {
-    number: "05",
-    title: "Exfoliación corporal",
-    description: "Tratamiento corporal con exfoliación en un entorno de cuidado y bienestar.",
-    image: bodyExfoliationPhoto,
-    imageAlt: "Profesional aplicando un exfoliante en la espalda de un paciente.",
-  },
-  {
-    number: "06",
-    title: "Depilación láser",
-    description: "Tratamiento estético realizado con equipo láser en un entorno profesional.",
-    image: laserHairRemovalPhoto,
-    imageAlt: "Profesional aplicando un equipo de depilación láser en la axila de una paciente.",
-  },
-];
+// Usa las imágenes elegidas mientras el registro del API no tenga una propia.
+const imagenesPorServicio = {
+  "limpieza facial profunda": deepFacialCleansingPhoto,
+  "radiofrecuencia facial": radiofrequencyFacialPhoto,
+  "masaje relajante": relaxingMassagePhoto,
+  "drenaje linfático": lymphaticDrainagePhoto,
+  "exfoliación corporal": bodyExfoliationPhoto,
+  "depilación láser": laserHairRemovalPhoto,
+};
+
+function obtenerImagenServicio(servicio) {
+  if (servicio.imagen) {
+    return obtenerUrlImagen(servicio.imagen);
+  }
+
+  const nombre = servicio.nombre.toLocaleLowerCase("es");
+  return imagenesPorServicio[nombre] || genericTreatmentPhoto;
+}
+
+function mostrarPrecio(precio) {
+  const monto = Number(precio);
+
+  if (!Number.isFinite(monto)) {
+    return "No disponible";
+  }
+
+  return new Intl.NumberFormat("es-CR", {
+    style: "currency",
+    currency: "CRC",
+    maximumFractionDigits: 0,
+  }).format(monto);
+}
+
+function mostrarDuracion(minutos) {
+  const duracion = Number(minutos);
+
+  if (!Number.isFinite(duracion)) {
+    return "No disponible";
+  }
+
+  if (duracion < 60) {
+    return `${duracion} min`;
+  }
+
+  const horas = Math.floor(duracion / 60);
+  const minutosRestantes = duracion % 60;
+  return minutosRestantes ? `${horas} h ${minutosRestantes} min` : `${horas} h`;
+}
 
 function ServicesPage() {
+  const [servicios, setServicios] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+  const [intento, setIntento] = useState(0);
+
+  useEffect(() => {
+    let sigueActivo = true;
+
+    async function cargarServicios() {
+      setCargando(true);
+      setError("");
+
+      try {
+        const datos = await obtenerServicios();
+        if (sigueActivo) {
+          setServicios(datos);
+        }
+      } catch (errorConsulta) {
+        if (sigueActivo) {
+          setError(errorConsulta.message);
+        }
+      } finally {
+        if (sigueActivo) {
+          setCargando(false);
+        }
+      }
+    }
+
+    cargarServicios();
+
+    return () => {
+      sigueActivo = false;
+    };
+  }, [intento]);
+
   return (
     <div className="services-page">
       <section className="services-page-intro" aria-labelledby="services-page-title">
@@ -60,33 +102,50 @@ function ServicesPage() {
         <p>Conoce las áreas de atención estética de nuestra clínica.</p>
       </section>
 
-      {/* Cada tratamiento se presenta con su imagen y descripción. */}
-      <section className="services-catalog" aria-label="Áreas de servicio">
-        {serviceAreas.map((service) => (
-          <article className="service-detail-card" key={service.number}>
-            <img
-              className="service-detail-image"
-              src={service.image}
-              alt={service.imageAlt}
-            />
-            <div className="service-detail-content">
-              <span className="service-detail-number">{service.number}</span>
-              <h2>{service.title}</h2>
-              <p>{service.description}</p>
-              <div className="service-detail-facts">
-                <p>
-                  <span>Precio base</span>
-                  <strong>Consultar</strong>
-                </p>
-                <p>
-                  <span>Duración</span>
-                  <strong>Consultar</strong>
-                </p>
+      {cargando ? (
+        <p className="services-message" role="status">Cargando servicios…</p>
+      ) : error ? (
+        <div className="services-message services-error" role="alert">
+          <p>No se pudieron cargar los servicios: {error}</p>
+          <button type="button" onClick={() => setIntento(intento + 1)}>
+            Intentar de nuevo
+          </button>
+        </div>
+      ) : servicios.length === 0 ? (
+        <p className="services-message">No hay servicios registrados por el momento.</p>
+      ) : (
+        <section className="services-catalog" aria-label="Servicios de la clínica">
+          {servicios.map((servicio, indice) => (
+            <article className="service-detail-card" key={servicio.id}>
+              <img
+                className="service-detail-image"
+                src={obtenerImagenServicio(servicio)}
+                alt={`Imagen de ${servicio.nombre}`}
+              />
+              <div className="service-detail-content">
+                <span className="service-detail-number">
+                  {String(indice + 1).padStart(2, "0")}
+                </span>
+                <span className={`service-status ${servicio.activo ? "is-active" : "is-inactive"}`}>
+                  {servicio.activo ? "Activo" : "Inactivo"}
+                </span>
+                <h2>{servicio.nombre}</h2>
+                <p>{servicio.descripcion}</p>
+                <div className="service-detail-facts">
+                  <p>
+                    <span>Precio base</span>
+                    <strong>{mostrarPrecio(servicio.precioBase)}</strong>
+                  </p>
+                  <p>
+                    <span>Duración</span>
+                    <strong>{mostrarDuracion(servicio.duracionMinutos)}</strong>
+                  </p>
+                </div>
               </div>
-            </div>
-          </article>
-        ))}
-      </section>
+            </article>
+          ))}
+        </section>
+      )}
 
       <a className="services-back-link" href="#inicio">Volver al inicio</a>
     </div>

@@ -365,6 +365,35 @@ a {
   gap: 18px;
   margin: 0 auto;
 }
+.services-message {
+  margin: 24px auto;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fffdfa;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+}
+.services-error p {
+  margin-bottom: 12px;
+}
+.services-error button {
+  min-height: 40px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rose);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+}
+.services-error button:hover {
+  background: #a77573;
+}
 .service-detail-card {
   flex: 0 1 calc((100% - 36px) / 3);
   min-width: 0;
@@ -402,6 +431,22 @@ a {
   color: #9b6c66;
   font-size: 11px;
   font-weight: 700;
+}
+.service-status {
+  display: inline-flex;
+  margin: 0 0 12px 7px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.service-status.is-active {
+  background: #e6f2e9;
+  color: #3c7350;
+}
+.service-status.is-inactive {
+  background: #f5e8e6;
+  color: #945d56;
 }
 .service-detail-card h2 {
   margin-bottom: 8px;
