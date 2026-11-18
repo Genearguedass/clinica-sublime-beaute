@@ -2,7 +2,7 @@ import clinicLogo from "../assets/logo-clinica.png";
 
 function Navbar({ currentPage, modulePages }) {
   return (
-    <header className="site-header">
+    <header className="site-header sticky top-0 z-[2] flex items-center justify-between gap-6">
       <a className="brand" href="#inicio" aria-label="Sublime Beauté, inicio">
         <span className="brand-logo-frame">
           <img className="brand-logo" src={clinicLogo} alt="" />
@@ -12,12 +12,12 @@ function Navbar({ currentPage, modulePages }) {
           <span className="brand-tagline">Belleza y estética</span>
         </span>
       </a>
-      <nav className="site-nav" aria-label="Navegación principal">
+      <nav className="site-nav flex items-center gap-2" aria-label="Navegación principal">
         <a className={currentPage === "home" ? "is-active" : ""} href="#inicio">Inicio</a>
         {currentPage !== "login" && (
           <>
             {/* Agrupa los módulos para mantener el menú compacto. */}
-            <details className="module-nav">
+            <details className="module-nav relative">
               <summary className={modulePages.includes(currentPage) ? "is-active" : ""}>
                 Módulos
               </summary>

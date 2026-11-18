@@ -1,8 +1,8 @@
 function Footer() {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer mt-auto">
       {/* Presenta información de la clínica, enlaces y formas de contacto. */}
-      <div className="site-footer-grid">
+      <div className="site-footer-grid grid">
         <section className="site-footer-brand" aria-label="Acerca de la clínica">
           <h2>SUBLIME BEAUTÉ</h2>
           <p>Clínica de belleza y estética dedicada al cuidado personal y al bienestar.</p>
@@ -13,7 +13,7 @@ function Footer() {
           <a href="#servicios">Servicios</a>
           <a href="#login">Iniciar sesión</a>
         </nav>
-        <section className="site-footer-column">
+        <section className="site-footer-column flex flex-col items-start">
           <h3>Contacto</h3>
           <a className="site-footer-contact" href="tel:+50688738222">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
