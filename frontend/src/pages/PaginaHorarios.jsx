@@ -1,4 +1,14 @@
 import { useEffect, useState } from "react";
+import { Badge } from "../components/ui/badge.jsx";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../components/ui/table.jsx";
 import { obtenerHorarios } from "../services/catalogosService.js";
 
 function PaginaHorarios() {
@@ -57,24 +67,40 @@ function PaginaHorarios() {
       ) : horarios.length === 0 ? (
         <p className="services-message">No hay horarios registrados por el momento.</p>
       ) : (
-        <section className="services-catalog" aria-label="Horarios de atención registrados">
-          {horarios.map((horario, indice) => (
-            <article className="service-detail-card" key={horario.id}>
-              <div className="service-detail-content">
-                <span className="service-detail-number">
-                  {String(indice + 1).padStart(2, "0")}
-                </span>
-                <span className={`service-status ${horario.activo ? "is-active" : "is-inactive"}`}>
-                  {horario.activo ? "Activo" : "Inactivo"}
-                </span>
-                <h2>{horario.diaSemana?.nombre || "Día no disponible"}</h2>
-                <p className="schedule-time">
-                  {horario.horaInicio} – {horario.horaFin}
-                </p>
-              </div>
-            </article>
-          ))}
-        </section>
+        <div className="overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--card)]">
+          <Table className="min-w-[560px]">
+            <TableCaption>Horarios de atención registrados.</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Día</TableHead>
+                <TableHead>Hora de inicio</TableHead>
+                <TableHead>Hora de cierre</TableHead>
+                <TableHead>Estado</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {horarios.map((horario) => (
+                <TableRow key={horario.id}>
+                  <TableCell className="font-medium">
+                    {horario.diaSemana?.nombre || "Día no disponible"}
+                  </TableCell>
+                  <TableCell>{horario.horaInicio || "No disponible"}</TableCell>
+                  <TableCell>{horario.horaFin || "No disponible"}</TableCell>
+                  <TableCell>
+                    <Badge
+                      className={horario.activo
+                        ? "border-transparent bg-[#e6f2e9] text-[#3c7350]"
+                        : "border-transparent bg-[#f5e8e6] text-[#945d56]"}
+                      variant="secondary"
+                    >
+                      {horario.activo ? "Activo" : "Inactivo"}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       )}
     </div>
   );
