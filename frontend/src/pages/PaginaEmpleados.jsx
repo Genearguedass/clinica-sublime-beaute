@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Badge } from "../components/ui/badge.jsx";
+import { Card } from "../components/ui/card.jsx";
 import { obtenerEmpleados } from "../services/catalogosService.js";
 
 function PaginaEmpleados() {
@@ -68,14 +70,21 @@ function PaginaEmpleados() {
             const servicios = empleado.servicios || [];
 
             return (
-              <article className="employee-card" key={empleado.id}>
+              <Card
+                className="employee-card gap-0 py-0 ring-0"
+                role="article"
+                key={empleado.id}
+              >
                 <div className="employee-card-heading">
                   <span className="employee-avatar" aria-hidden="true">
                     {nombre ? nombre.charAt(0).toLocaleUpperCase("es") : "E"}
                   </span>
-                  <span className={`service-status ${empleado.activo ? "is-active" : "is-inactive"}`}>
+                  <Badge
+                    className={`service-status h-auto ${empleado.activo ? "is-active" : "is-inactive"}`}
+                    variant="secondary"
+                  >
                     {empleado.activo ? "Activo" : "Inactivo"}
-                  </span>
+                  </Badge>
                 </div>
                 <h2>{nombre || "Nombre no disponible"}</h2>
                 <p className="employee-specialty">
@@ -96,7 +105,7 @@ function PaginaEmpleados() {
                     <p>No tiene servicios asignados.</p>
                   )}
                 </div>
-              </article>
+              </Card>
             );
           })}
         </section>
