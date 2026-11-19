@@ -9,6 +9,7 @@ import PaginaServiciosAdicionales from "./pages/PaginaServiciosAdicionales.jsx";
 import PaginaDetalleAdicional from "./pages/PaginaDetalleAdicional.jsx";
 import PaginaEmpleados from "./pages/PaginaEmpleados.jsx";
 import PaginaDetalleEmpleado from "./pages/PaginaDetalleEmpleado.jsx";
+import PaginaAgendaEmpleado from "./pages/PaginaAgendaEmpleado.jsx";
 import PaginaHorarios from "./pages/PaginaHorarios.jsx";
 import PaginaRestricciones from "./pages/PaginaRestricciones.jsx";
 import PaginaProvisional from "./pages/PaginaProvisional.jsx";
@@ -29,6 +30,7 @@ function App() {
           <Route path="/servicios" element={<PaginaServicios />} />
           <Route path="/adicionales/:id" element={<PaginaDetalleAdicional />} />
           <Route path="/adicionales" element={<PaginaServiciosAdicionales />} />
+          <Route path="/empleados/:id/agenda" element={<PaginaAgendaEmpleado />} />
           <Route path="/empleados/:id" element={<PaginaDetalleEmpleado />} />
           <Route path="/empleados" element={<PaginaEmpleados />} />
           <Route path="/horarios" element={<PaginaHorarios />} />

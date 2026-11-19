@@ -97,6 +97,11 @@ function PaginaDetalleEmpleado() {
       <Button asChild className="mt-6" variant="outline">
         <Link to="/empleados">Volver a empleados</Link>
       </Button>
+      {empleado && !cargando && !error && (
+        <Button asChild className="ml-3 mt-6">
+          <Link to={`/empleados/${id}/agenda`}>Consultar agenda</Link>
+        </Button>
+      )}
     </div>
   );
 }

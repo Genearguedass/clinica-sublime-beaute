@@ -30,6 +30,11 @@ export function obtenerEmpleadoPorId(id) {
   return consultarApi(`/empleados/${id}`);
 }
 
+// Consulta la agenda del empleado para una fecha específica.
+export function obtenerAgendaEmpleado(id, fecha) {
+  return consultarApi(`/empleados/${id}/agenda?fecha=${encodeURIComponent(fecha)}`);
+}
+
 // Obtiene los horarios de atención.
 export function obtenerHorarios() {
   return consultarApi("/horarios-atencion");
