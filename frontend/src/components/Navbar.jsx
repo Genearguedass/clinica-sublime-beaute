@@ -62,6 +62,9 @@ function Navbar({ modulePages }) {
             </details>
           </>
         )}
+        {!sesionActiva && currentPage !== "login" && currentPage !== "registro" && (
+          <NavLink to="/registro">Crear cuenta</NavLink>
+        )}
         {sesionActiva ? (
           <>
             <NavLink className="login-nav-link" to="/perfil">Mi perfil</NavLink>
