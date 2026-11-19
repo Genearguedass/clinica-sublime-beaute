@@ -6,6 +6,7 @@ import lymphaticDrainagePhoto from "../assets/drenaje-linfatico.png";
 import bodyExfoliationPhoto from "../assets/exfoliacion-corporal.png";
 import laserHairRemovalPhoto from "../assets/depilacion-laser.png";
 import genericTreatmentPhoto from "../assets/tratamiento-facial.png";
+import { Badge } from "../components/ui/badge.jsx";
 import { Card } from "../components/ui/card.jsx";
 import { obtenerUrlImagen } from "../services/api.js";
 import { obtenerServicios } from "../services/catalogosService.js";
@@ -131,9 +132,12 @@ function PaginaServicios() {
                 <span className="service-detail-number">
                   {String(indice + 1).padStart(2, "0")}
                 </span>
-                <span className={`service-status ${servicio.activo ? "is-active" : "is-inactive"}`}>
+                <Badge
+                  className={`service-status h-auto ${servicio.activo ? "is-active" : "is-inactive"}`}
+                  variant="secondary"
+                >
                   {servicio.activo ? "Activo" : "Inactivo"}
-                </span>
+                </Badge>
                 <h2>{servicio.nombre}</h2>
                 <p>{servicio.descripcion}</p>
                 <div className="service-detail-facts">
