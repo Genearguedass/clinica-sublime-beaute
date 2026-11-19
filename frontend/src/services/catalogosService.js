@@ -15,6 +15,11 @@ export function obtenerServiciosAdicionales() {
   return consultarApi("/servicios-adicionales");
 }
 
+// Obtiene el detalle de un servicio adicional mediante su identificador.
+export function obtenerServicioAdicionalPorId(id) {
+  return consultarApi(`/servicios-adicionales/${id}`);
+}
+
 // Obtiene los empleados registrados.
 export function obtenerEmpleados() {
   return consultarApi("/empleados");

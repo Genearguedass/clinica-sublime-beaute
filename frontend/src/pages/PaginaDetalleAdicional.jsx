@@ -1,0 +1,83 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { Badge } from "../components/ui/badge.jsx";
+import { Button } from "../components/ui/button.jsx";
+import { Card } from "../components/ui/card.jsx";
+import { mostrarPrecio } from "../lib/servicioUtils.js";
+import { obtenerServicioAdicionalPorId } from "../services/catalogosService.js";
+
+function PaginaDetalleAdicional() {
+  const { id } = useParams();
+  const [adicional, setAdicional] = useState(null);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let sigueActivo = true;
+
+    async function cargarAdicional() {
+      setCargando(true);
+      setError("");
+
+      try {
+        const datos = await obtenerServicioAdicionalPorId(id);
+        if (sigueActivo) setAdicional(datos);
+      } catch (errorConsulta) {
+        if (sigueActivo) setError(errorConsulta.message);
+      } finally {
+        if (sigueActivo) setCargando(false);
+      }
+    }
+
+    cargarAdicional();
+
+    return () => {
+      sigueActivo = false;
+    };
+  }, [id]);
+
+  return (
+    <div className="services-page">
+      <section className="services-page-intro" aria-labelledby="addon-detail-title">
+        <p className="eyebrow">SUBLIME BEAUTÉ · SERVICIOS</p>
+        <h1 id="addon-detail-title">Detalle del servicio adicional</h1>
+        <p>Consulta la información de esta opción complementaria.</p>
+      </section>
+
+      {cargando ? (
+        <p className="services-message" role="status">Cargando servicio adicional…</p>
+      ) : error ? (
+        <div className="services-message services-error" role="alert">
+          <p>No se pudo cargar el servicio adicional: {error}</p>
+        </div>
+      ) : adicional ? (
+        <Card className="service-detail-card mx-auto w-full max-w-3xl flex-none gap-0 py-0 ring-0">
+          <div className="service-detail-content">
+            <Badge
+              className={`service-status h-auto ${adicional.activo ? "is-active" : "is-inactive"}`}
+              variant="secondary"
+            >
+              {adicional.activo ? "Activo" : "Inactivo"}
+            </Badge>
+            <h2>{adicional.nombre}</h2>
+            <p>{adicional.descripcion || "No hay descripción disponible."}</p>
+            <div className="service-detail-facts">
+              <p>
+                <span>Precio</span>
+                <strong>{mostrarPrecio(adicional.precio)}</strong>
+              </p>
+            </div>
+          </div>
+        </Card>
+      ) : (
+        <p className="services-message">No se encontró el servicio adicional solicitado.</p>
+      )}
+
+      <Button asChild className="mt-6" variant="outline">
+        <Link to="/adicionales">Volver a servicios adicionales</Link>
+      </Button>
+    </div>
+  );
+}
+
+export default PaginaDetalleAdicional;

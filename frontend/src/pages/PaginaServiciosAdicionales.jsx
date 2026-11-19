@@ -1,19 +1,8 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Button } from "../components/ui/button.jsx";
+import { mostrarPrecio } from "../lib/servicioUtils.js";
 import { obtenerServiciosAdicionales } from "../services/catalogosService.js";
-
-function mostrarPrecio(precio) {
-  const monto = Number(precio);
-
-  if (!Number.isFinite(monto)) {
-    return "No disponible";
-  }
-
-  return new Intl.NumberFormat("es-CR", {
-    style: "currency",
-    currency: "CRC",
-    maximumFractionDigits: 0,
-  }).format(monto);
-}
 
 function PaginaServiciosAdicionales() {
   const [adicionales, setAdicionales] = useState([]);
@@ -91,6 +80,9 @@ function PaginaServiciosAdicionales() {
                     <strong>{mostrarPrecio(adicional.precio)}</strong>
                   </p>
                 </div>
+                <Button asChild className="mt-4" variant="outline">
+                  <Link to={`/adicionales/${adicional.id}`}>Ver detalle</Link>
+                </Button>
               </div>
             </article>
           ))}
