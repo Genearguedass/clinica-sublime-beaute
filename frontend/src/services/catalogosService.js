@@ -64,3 +64,8 @@ export function obtenerEspecialidades() {
 export function obtenerEstadosCita() {
   return consultarApi("/estados-cita");
 }
+
+// Obtiene las citas registradas para mostrarlas en el listado.
+export function obtenerCitas() {
+  return consultarApi("/citas");
+}
