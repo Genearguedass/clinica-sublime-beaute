@@ -6,6 +6,7 @@ import lymphaticDrainagePhoto from "../assets/drenaje-linfatico.png";
 import bodyExfoliationPhoto from "../assets/exfoliacion-corporal.png";
 import laserHairRemovalPhoto from "../assets/depilacion-laser.png";
 import genericTreatmentPhoto from "../assets/tratamiento-facial.png";
+import { Card } from "../components/ui/card.jsx";
 import { obtenerUrlImagen } from "../services/api.js";
 import { obtenerServicios } from "../services/catalogosService.js";
 
@@ -116,7 +117,11 @@ function PaginaServicios() {
       ) : (
         <section className="services-catalog" aria-label="Servicios de la clínica">
           {servicios.map((servicio, indice) => (
-            <article className="service-detail-card" key={servicio.id}>
+            <Card
+              className="service-detail-card gap-0 py-0 ring-0"
+              role="article"
+              key={servicio.id}
+            >
               <img
                 className="service-detail-image"
                 src={obtenerImagenServicio(servicio)}
@@ -142,7 +147,7 @@ function PaginaServicios() {
                   </p>
                 </div>
               </div>
-            </article>
+            </Card>
           ))}
         </section>
       )}
