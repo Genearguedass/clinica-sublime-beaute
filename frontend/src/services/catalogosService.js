@@ -25,6 +25,11 @@ export function obtenerEmpleados() {
   return consultarApi("/empleados");
 }
 
+// Obtiene el detalle de un empleado mediante su identificador.
+export function obtenerEmpleadoPorId(id) {
+  return consultarApi(`/empleados/${id}`);
+}
+
 // Obtiene los horarios de atención.
 export function obtenerHorarios() {
   return consultarApi("/horarios-atencion");

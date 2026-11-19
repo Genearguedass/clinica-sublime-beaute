@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";
+import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
 import { obtenerEmpleados } from "../services/catalogosService.js";
 
@@ -105,6 +107,9 @@ function PaginaEmpleados() {
                     <p>No tiene servicios asignados.</p>
                   )}
                 </div>
+                <Button asChild className="mt-4" variant="outline">
+                  <Link to={`/empleados/${empleado.id}`}>Ver detalle</Link>
+                </Button>
               </Card>
             );
           })}
