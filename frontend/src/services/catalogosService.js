@@ -25,6 +25,11 @@ export function obtenerEmpleados() {
   return consultarApi("/empleados");
 }
 
+// Obtiene usuarios de un rol para ofrecer solo cuentas ya registradas.
+export function obtenerUsuariosPorRol(rol) {
+  return consultarApi(`/usuarios?rol=${encodeURIComponent(rol)}`);
+}
+
 // Obtiene el detalle de un empleado mediante su identificador.
 export function obtenerEmpleadoPorId(id) {
   return consultarApi(`/empleados/${id}`);

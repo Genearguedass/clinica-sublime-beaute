@@ -47,6 +47,9 @@ function PaginaEmpleados() {
         <p className="eyebrow">SUBLIME BEAUTÉ · EQUIPO</p>
         <h1 id="employees-title">Empleados</h1>
         <p>Consulta el personal y los servicios que tiene asignados.</p>
+        <Button asChild className="mt-5">
+          <Link to="/empleados/nuevo">Crear empleado</Link>
+        </Button>
       </section>
 
       {cargando ? (
