@@ -45,6 +45,11 @@ export function obtenerRestricciones() {
   return consultarApi("/restricciones-horario");
 }
 
+// Obtiene el detalle de una restricción mediante su identificador.
+export function obtenerRestriccionPorId(id) {
+  return consultarApi(`/restricciones-horario/${id}`);
+}
+
 // Obtiene los roles definidos por el API.
 export function obtenerRoles() {
   return consultarApi("/roles");

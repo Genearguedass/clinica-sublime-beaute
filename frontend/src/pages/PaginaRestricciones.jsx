@@ -1,30 +1,11 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Button } from "../components/ui/button.jsx";
+import {
+  mostrarFechaRestriccion,
+  obtenerNombreEmpleado,
+} from "../lib/restriccionUtils.js";
 import { obtenerRestricciones } from "../services/catalogosService.js";
-
-function mostrarFecha(fecha) {
-  const [anio, mes, dia] = fecha.split("-").map(Number);
-
-  if (!anio || !mes || !dia) {
-    return "Fecha no disponible";
-  }
-
-  return new Intl.DateTimeFormat("es-CR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(anio, mes - 1, dia));
-}
-
-function obtenerNombreEmpleado(empleado) {
-  if (!empleado?.usuario) {
-    return "Todo el establecimiento";
-  }
-
-  const usuario = empleado.usuario;
-  return [usuario.nombre, usuario.primerApellido, usuario.segundoApellido]
-    .filter(Boolean)
-    .join(" ");
-}
 
 function PaginaRestricciones() {
   const [restricciones, setRestricciones] = useState([]);
@@ -93,7 +74,7 @@ function PaginaRestricciones() {
                   {restriccion.activo ? "Activa" : "Inactiva"}
                 </span>
                 <h2>{restriccion.tipoRestriccion?.nombre || "Restricción"}</h2>
-                <p className="restriction-date">{mostrarFecha(restriccion.fecha)}</p>
+                <p className="restriction-date">{mostrarFechaRestriccion(restriccion.fecha)}</p>
                 <p className="schedule-time">
                   {restriccion.todoElDia
                     ? "Todo el día"
@@ -103,6 +84,9 @@ function PaginaRestricciones() {
                   <p><strong>Aplica a:</strong> {obtenerNombreEmpleado(restriccion.empleado)}</p>
                   <p><strong>Motivo:</strong> {restriccion.motivo || "No se indicó un motivo."}</p>
                 </div>
+                <Button asChild className="mt-4" variant="outline">
+                  <Link to={`/restricciones/${restriccion.id}`}>Ver detalle</Link>
+                </Button>
               </div>
             </article>
           ))}
