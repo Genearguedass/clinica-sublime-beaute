@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import loginTreatmentPhoto from "../assets/tratamiento-estetico-login.png";
 import { Button } from "../components/ui/button.jsx";
+import { guardarTokenSesion } from "../lib/session.js";
 import { enviarApi } from "../services/api.js";
 
 function PaginaInicioSesion() {
@@ -27,7 +28,7 @@ function PaginaInicioSesion() {
         throw new Error("El API no devolvió un token de sesión.");
       }
 
-      sessionStorage.setItem("tokenAcceso", resultado.token);
+      guardarTokenSesion(resultado.token);
       setMensaje("Inicio de sesión correcto. Tu sesión está activa.");
     } catch (errorInicioSesion) {
       setHayError(true);

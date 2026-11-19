@@ -1,12 +1,30 @@
 import clinicLogo from "../assets/logo-clinica.png";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import {
+  cerrarSesion,
+  escucharCambiosSesion,
+  obtenerTokenSesion,
+} from "../lib/session.js";
 
 function Navbar({ modulePages }) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const [sesionActiva, setSesionActiva] = useState(() => Boolean(obtenerTokenSesion()));
   const currentPage = pathname === "/" ? "home" : pathname.split("/")[1];
   const moduloActivo = modulePages.some((page) =>
     pathname.startsWith(`/${page}`)
   );
+
+  useEffect(() => {
+    const actualizarSesion = () => setSesionActiva(Boolean(obtenerTokenSesion()));
+    return escucharCambiosSesion(actualizarSesion);
+  }, []);
+
+  const handleCerrarSesion = () => {
+    cerrarSesion();
+    navigate("/");
+  };
 
   return (
     <header className="site-header sticky top-0 z-[2] flex items-center justify-between gap-6">
@@ -44,7 +62,18 @@ function Navbar({ modulePages }) {
             </details>
           </>
         )}
-        {currentPage === "login" ? (
+        {sesionActiva ? (
+          <>
+            <NavLink className="login-nav-link" to="/perfil">Mi perfil</NavLink>
+            <button
+              className="logout-nav-button"
+              type="button"
+              onClick={handleCerrarSesion}
+            >
+              Cerrar sesión
+            </button>
+          </>
+        ) : currentPage === "login" ? (
           <Link to="/">Volver al inicio</Link>
         ) : (
           <NavLink className="login-nav-link" to="/login">Iniciar sesión</NavLink>
