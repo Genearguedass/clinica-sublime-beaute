@@ -5,6 +5,11 @@ export function obtenerServicios() {
   return consultarApi("/servicios");
 }
 
+// Obtiene el detalle de un servicio mediante su identificador.
+export function obtenerServicioPorId(id) {
+  return consultarApi(`/servicios/${id}`);
+}
+
 // Obtiene los servicios adicionales registrados.
 export function obtenerServiciosAdicionales() {
   return consultarApi("/servicios-adicionales");

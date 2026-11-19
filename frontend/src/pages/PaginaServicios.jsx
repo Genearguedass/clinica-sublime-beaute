@@ -1,80 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import deepFacialCleansingPhoto from "../assets/limpieza-facial-profunda.png";
-import radiofrequencyFacialPhoto from "../assets/radiofrecuencia-facial.png";
-import relaxingMassagePhoto from "../assets/masaje-relajante.png";
-import lymphaticDrainagePhoto from "../assets/drenaje-linfatico.png";
-import bodyExfoliationPhoto from "../assets/exfoliacion-corporal.png";
-import laserHairRemovalPhoto from "../assets/depilacion-laser.png";
-import genericTreatmentPhoto from "../assets/tratamiento-facial.png";
 import { Badge } from "../components/ui/badge.jsx";
 import { Card } from "../components/ui/card.jsx";
 import { Button } from "../components/ui/button.jsx";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "../components/ui/dialog.jsx";
-import { obtenerUrlImagen } from "../services/api.js";
+  mostrarDuracion,
+  mostrarPrecio,
+  obtenerImagenServicio,
+} from "../lib/servicioUtils.js";
 import { obtenerServicios } from "../services/catalogosService.js";
-
-// Usa las imágenes elegidas mientras el registro del API no tenga una propia.
-const imagenesPorServicio = {
-  "limpieza facial profunda": deepFacialCleansingPhoto,
-  "radiofrecuencia facial": radiofrequencyFacialPhoto,
-  "masaje relajante": relaxingMassagePhoto,
-  "drenaje linfático": lymphaticDrainagePhoto,
-  "exfoliación corporal": bodyExfoliationPhoto,
-  "depilación láser": laserHairRemovalPhoto,
-};
-
-function obtenerImagenServicio(servicio) {
-  if (servicio.imagen) {
-    return obtenerUrlImagen(servicio.imagen);
-  }
-
-  const nombre = servicio.nombre.toLocaleLowerCase("es");
-  return imagenesPorServicio[nombre] || genericTreatmentPhoto;
-}
-
-function mostrarPrecio(precio) {
-  const monto = Number(precio);
-
-  if (!Number.isFinite(monto)) {
-    return "No disponible";
-  }
-
-  return new Intl.NumberFormat("es-CR", {
-    style: "currency",
-    currency: "CRC",
-    maximumFractionDigits: 0,
-  }).format(monto);
-}
-
-function mostrarDuracion(minutos) {
-  const duracion = Number(minutos);
-
-  if (!Number.isFinite(duracion)) {
-    return "No disponible";
-  }
-
-  if (duracion < 60) {
-    return `${duracion} min`;
-  }
-
-  const horas = Math.floor(duracion / 60);
-  const minutosRestantes = duracion % 60;
-  return minutosRestantes ? `${horas} h ${minutosRestantes} min` : `${horas} h`;
-}
 
 function PaginaServicios() {
   const [servicios, setServicios] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
-  const [servicioSeleccionado, setServicioSeleccionado] = useState(null);
 
   useEffect(() => {
     let sigueActivo = true;
@@ -163,55 +103,15 @@ function PaginaServicios() {
                 <Button
                   className="mt-4 cursor-pointer"
                   variant="outline"
-                  onClick={() => setServicioSeleccionado(servicio)}
+                  asChild
                 >
-                  Ver detalle
+                  <Link to={`/servicios/${servicio.id}`}>Ver detalle</Link>
                 </Button>
               </div>
             </Card>
           ))}
         </section>
       )}
-
-      <Dialog
-        open={Boolean(servicioSeleccionado)}
-        onOpenChange={(abierto) => {
-          if (!abierto) setServicioSeleccionado(null);
-        }}
-      >
-        {servicioSeleccionado && (
-          <DialogContent className="max-h-[90vh] overflow-y-auto border-[var(--line)] bg-[var(--card)] text-[var(--coffee)] sm:max-w-xl">
-            <img
-              className="aspect-video w-full rounded-lg object-cover"
-              src={obtenerImagenServicio(servicioSeleccionado)}
-              alt={`Imagen de ${servicioSeleccionado.nombre}`}
-            />
-            <DialogHeader>
-              <DialogTitle>{servicioSeleccionado.nombre}</DialogTitle>
-              <DialogDescription>Detalle del tratamiento</DialogDescription>
-            </DialogHeader>
-            <p>
-              {servicioSeleccionado.descripcion || "No hay descripción disponible."}
-            </p>
-            <Badge
-              className={`service-status h-auto ${servicioSeleccionado.activo ? "is-active" : "is-inactive"}`}
-              variant="secondary"
-            >
-              {servicioSeleccionado.activo ? "Activo" : "Inactivo"}
-            </Badge>
-            <div className="service-detail-facts">
-              <p>
-                <span>Precio base</span>
-                <strong>{mostrarPrecio(servicioSeleccionado.precioBase)}</strong>
-              </p>
-              <p>
-                <span>Duración</span>
-                <strong>{mostrarDuracion(servicioSeleccionado.duracionMinutos)}</strong>
-              </p>
-            </div>
-          </DialogContent>
-        )}
-      </Dialog>
 
       <Link className="services-back-link" to="/">Volver al inicio</Link>
     </div>
