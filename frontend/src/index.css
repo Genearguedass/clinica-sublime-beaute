@@ -355,6 +355,26 @@ a {
 .register-form input {
   min-width: 0;
 }
+.service-create-form textarea,
+.service-create-form select,
+.service-create-form input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 13px;
+  border: 1px solid #ded4cb;
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  color: var(--coffee);
+  font: inherit;
+  font-size: 13px;
+}
+.service-create-form textarea:focus,
+.service-create-form select:focus,
+.service-create-form input:focus {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 3px rgba(185, 133, 131, .14);
+}
 .register-form input[aria-invalid="true"] {
   border-color: #b66d68;
 }

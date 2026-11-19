@@ -52,6 +52,9 @@ function PaginaServicios() {
         <p className="eyebrow">SUBLIME BEAUTÉ · SERVICIOS</p>
         <h1 id="services-page-title">Tratamientos para tu bienestar</h1>
         <p>Conoce las áreas de atención estética de nuestra clínica.</p>
+        <Button asChild className="mt-5">
+          <Link to="/servicios/nuevo">Crear servicio</Link>
+        </Button>
       </section>
 
       {cargando ? (
