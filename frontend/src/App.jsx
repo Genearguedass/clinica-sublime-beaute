@@ -8,6 +8,7 @@ import PaginaDetalleServicio from "./pages/PaginaDetalleServicio.jsx";
 import PaginaCrearServicio from "./pages/PaginaCrearServicio.jsx";
 import PaginaServiciosAdicionales from "./pages/PaginaServiciosAdicionales.jsx";
 import PaginaDetalleAdicional from "./pages/PaginaDetalleAdicional.jsx";
+import PaginaCrearAdicional from "./pages/PaginaCrearAdicional.jsx";
 import PaginaEmpleados from "./pages/PaginaEmpleados.jsx";
 import PaginaDetalleEmpleado from "./pages/PaginaDetalleEmpleado.jsx";
 import PaginaAgendaEmpleado from "./pages/PaginaAgendaEmpleado.jsx";
@@ -32,6 +33,7 @@ function App() {
           <Route path="/servicios/nuevo" element={<PaginaCrearServicio />} />
           <Route path="/servicios/:id" element={<PaginaDetalleServicio />} />
           <Route path="/servicios" element={<PaginaServicios />} />
+          <Route path="/adicionales/nuevo" element={<PaginaCrearAdicional />} />
           <Route path="/adicionales/:id" element={<PaginaDetalleAdicional />} />
           <Route path="/adicionales" element={<PaginaServiciosAdicionales />} />
           <Route path="/empleados/:id/agenda" element={<PaginaAgendaEmpleado />} />

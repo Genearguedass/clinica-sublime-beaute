@@ -46,6 +46,9 @@ function PaginaServiciosAdicionales() {
         <p className="eyebrow">SUBLIME BEAUTÉ · SERVICIOS</p>
         <h1 id="addons-title">Servicios adicionales</h1>
         <p>Opciones que puedes agregar a tu cita.</p>
+        <Button asChild className="mt-5">
+          <Link to="/adicionales/nuevo">Crear servicio adicional</Link>
+        </Button>
       </section>
 
       {cargando ? (
