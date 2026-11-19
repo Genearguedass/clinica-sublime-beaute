@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";
+import { Button } from "../components/ui/button.jsx";
 import {
   Table,
   TableBody,
@@ -10,42 +12,11 @@ import {
   TableRow,
 } from "../components/ui/table.jsx";
 import { obtenerCitas } from "../services/catalogosService.js";
-
-function mostrarFecha(fecha) {
-  if (!fecha) return "Fecha no disponible";
-
-  const [anio, mes, dia] = fecha.split("-").map(Number);
-  if (!anio || !mes || !dia) return "Fecha no disponible";
-
-  return new Intl.DateTimeFormat("es-CR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(anio, mes - 1, dia));
-}
-
-function obtenerNombre(usuario) {
-  if (!usuario) return "No disponible";
-
-  return [usuario.nombre, usuario.primerApellido, usuario.segundoApellido]
-    .filter(Boolean)
-    .join(" ") || "No disponible";
-}
-
-function colorEstado(estado = "") {
-  switch (estado.toLocaleLowerCase("es")) {
-    case "pendiente":
-      return "border-transparent bg-[#fff1d6] text-[#936521]";
-    case "confirmada":
-      return "border-transparent bg-[#e5efff] text-[#42628e]";
-    case "finalizada":
-      return "border-transparent bg-[#e6f2e9] text-[#3c7350]";
-    case "cancelada":
-      return "border-transparent bg-[#f5e8e6] text-[#945d56]";
-    default:
-      return "border-transparent bg-[#eee9e5] text-[#665a55]";
-  }
-}
+import {
+  colorEstadoCita,
+  mostrarFechaCita,
+  obtenerNombreUsuario,
+} from "../lib/citaUtils.js";
 
 function PaginaCitas() {
   const [citas, setCitas] = useState([]);
@@ -108,25 +79,31 @@ function PaginaCitas() {
                 <TableHead>Empleado</TableHead>
                 <TableHead>Cliente</TableHead>
                 <TableHead>Estado</TableHead>
+                <TableHead>Detalle</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {citas.map((cita) => (
                 <TableRow key={cita.id}>
-                  <TableCell>{mostrarFecha(cita.fecha)}</TableCell>
+                  <TableCell>{mostrarFechaCita(cita.fecha)}</TableCell>
                   <TableCell>{cita.horaInicio} – {cita.horaFin}</TableCell>
                   <TableCell className="font-medium">
                     {cita.servicio?.nombre || "No disponible"}
                   </TableCell>
-                  <TableCell>{obtenerNombre(cita.empleado?.usuario)}</TableCell>
-                  <TableCell>{obtenerNombre(cita.cliente)}</TableCell>
+                  <TableCell>{obtenerNombreUsuario(cita.empleado?.usuario)}</TableCell>
+                  <TableCell>{obtenerNombreUsuario(cita.cliente)}</TableCell>
                   <TableCell>
                     <Badge
-                      className={colorEstado(cita.estadoCita?.nombre)}
+                      className={colorEstadoCita(cita.estadoCita?.nombre)}
                       variant="secondary"
                     >
                       {cita.estadoCita?.nombre || "Sin estado"}
                     </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Button asChild size="sm" variant="outline">
+                      <Link to={`/citas/${cita.id}`}>Ver</Link>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}

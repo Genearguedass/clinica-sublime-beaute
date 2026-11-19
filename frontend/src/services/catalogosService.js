@@ -69,3 +69,9 @@ export function obtenerEstadosCita() {
 export function obtenerCitas() {
   return consultarApi("/citas");
 }
+
+
+// Obtiene el detalle de una cita mediante su identificador.
+export function obtenerCitaPorId(id) {
+  return consultarApi(`/citas/${id}`);
+}
