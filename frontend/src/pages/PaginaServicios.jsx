@@ -8,6 +8,14 @@ import laserHairRemovalPhoto from "../assets/depilacion-laser.png";
 import genericTreatmentPhoto from "../assets/tratamiento-facial.png";
 import { Badge } from "../components/ui/badge.jsx";
 import { Card } from "../components/ui/card.jsx";
+import { Button } from "../components/ui/button.jsx";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "../components/ui/dialog.jsx";
 import { obtenerUrlImagen } from "../services/api.js";
 import { obtenerServicios } from "../services/catalogosService.js";
 
@@ -65,6 +73,7 @@ function PaginaServicios() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
+  const [servicioSeleccionado, setServicioSeleccionado] = useState(null);
 
   useEffect(() => {
     let sigueActivo = true;
@@ -150,11 +159,58 @@ function PaginaServicios() {
                     <strong>{mostrarDuracion(servicio.duracionMinutos)}</strong>
                   </p>
                 </div>
+                <Button
+                  className="mt-4 cursor-pointer"
+                  variant="outline"
+                  onClick={() => setServicioSeleccionado(servicio)}
+                >
+                  Ver detalle
+                </Button>
               </div>
             </Card>
           ))}
         </section>
       )}
+
+      <Dialog
+        open={Boolean(servicioSeleccionado)}
+        onOpenChange={(abierto) => {
+          if (!abierto) setServicioSeleccionado(null);
+        }}
+      >
+        {servicioSeleccionado && (
+          <DialogContent className="max-h-[90vh] overflow-y-auto border-[var(--line)] bg-[var(--card)] text-[var(--coffee)] sm:max-w-xl">
+            <img
+              className="aspect-video w-full rounded-lg object-cover"
+              src={obtenerImagenServicio(servicioSeleccionado)}
+              alt={`Imagen de ${servicioSeleccionado.nombre}`}
+            />
+            <DialogHeader>
+              <DialogTitle>{servicioSeleccionado.nombre}</DialogTitle>
+              <DialogDescription>Detalle del tratamiento</DialogDescription>
+            </DialogHeader>
+            <p>
+              {servicioSeleccionado.descripcion || "No hay descripción disponible."}
+            </p>
+            <Badge
+              className={`service-status h-auto ${servicioSeleccionado.activo ? "is-active" : "is-inactive"}`}
+              variant="secondary"
+            >
+              {servicioSeleccionado.activo ? "Activo" : "Inactivo"}
+            </Badge>
+            <div className="service-detail-facts">
+              <p>
+                <span>Precio base</span>
+                <strong>{mostrarPrecio(servicioSeleccionado.precioBase)}</strong>
+              </p>
+              <p>
+                <span>Duración</span>
+                <strong>{mostrarDuracion(servicioSeleccionado.duracionMinutos)}</strong>
+              </p>
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
 
       <a className="services-back-link" href="#inicio">Volver al inicio</a>
     </div>
