@@ -54,6 +54,9 @@ function PaginaCitas() {
         <p className="eyebrow">SUBLIME BEAUTÉ · AGENDA</p>
         <h1 id="appointments-title">Citas</h1>
         <p>Consulta las citas registradas y su estado actual.</p>
+        <Button asChild className="mt-5">
+          <Link to="/citas/calculo">Calcular costo y duración</Link>
+        </Button>
       </section>
 
       {cargando ? (
