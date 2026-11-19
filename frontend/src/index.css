@@ -342,6 +342,10 @@ a {
   color: var(--muted);
   font-weight: 400;
 }
+.register-field label span.register-required {
+  color: #a44743;
+  font-weight: 700;
+}
 .register-field-full {
   grid-column: 1 / -1;
 }
@@ -350,6 +354,15 @@ a {
 }
 .register-form input {
   min-width: 0;
+}
+.register-form input[aria-invalid="true"] {
+  border-color: #b66d68;
+}
+.register-field-error {
+  margin: 0;
+  color: #a44743;
+  font-size: 11px;
+  line-height: 1.4;
 }
 .register-password-note {
   margin: 0;

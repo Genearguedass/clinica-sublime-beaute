@@ -1,24 +1,39 @@
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
 import registrationPhoto from "../assets/tratamiento-estetico-login.png";
 
 function PaginaRegistro() {
   const [feedback, setFeedback] = useState("");
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    mode: "onBlur",
+    defaultValues: {
+      nombre: "",
+      primerApellido: "",
+      segundoApellido: "",
+      telefono: "",
+      correo: "",
+      password: "",
+      confirmPassword: "",
+    },
+  });
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-
-    // La confirmación se valida aquí y no se enviará al API.
-    if (formData.get("password") !== formData.get("confirmPassword")) {
-      setFeedback("Las contraseñas no coinciden.");
-      return;
-    }
-
+  const onSubmit = () => {
     setFeedback(
       "El formulario está listo; la conexión con el API se agregará en la siguiente etapa."
     );
   };
+
+  const mostrarError = (id, error) => error && (
+    <p className="register-field-error" id={id} role="alert">
+      {error.message}
+    </p>
+  );
 
   return (
     <section className="login-page register-page" aria-labelledby="register-title">
@@ -37,102 +52,160 @@ function PaginaRegistro() {
         </div>
 
         {/* Los campos se nombran igual que los datos que solicita el API. */}
-        <form className="login-form register-form" onSubmit={handleSubmit}>
+        <form
+          className="login-form register-form"
+          noValidate
+          onSubmit={handleSubmit(onSubmit)}
+        >
           <div className="register-fields">
             <div className="register-field">
-              <label htmlFor="register-name">Nombre</label>
+              <label htmlFor="register-name">Nombre <span className="register-required">*</span></label>
               <input
                 id="register-name"
-                name="nombre"
                 type="text"
                 autoComplete="given-name"
-                minLength="2"
-                maxLength="100"
-                required
+                aria-required="true"
+                aria-invalid={Boolean(errors.nombre)}
+                aria-describedby={errors.nombre ? "register-name-error" : undefined}
+                {...register("nombre", {
+                  required: "El nombre es obligatorio.",
+                  minLength: { value: 2, message: "Escribe al menos 2 caracteres." },
+                  maxLength: { value: 100, message: "No superes los 100 caracteres." },
+                  setValueAs: (valor) => valor.trim(),
+                })}
               />
+              {mostrarError("register-name-error", errors.nombre)}
             </div>
             <div className="register-field">
-              <label htmlFor="register-first-surname">Primer apellido</label>
+              <label htmlFor="register-first-surname">Primer apellido <span className="register-required">*</span></label>
               <input
                 id="register-first-surname"
-                name="primerApellido"
                 type="text"
                 autoComplete="family-name"
-                minLength="2"
-                maxLength="100"
-                required
+                aria-required="true"
+                aria-invalid={Boolean(errors.primerApellido)}
+                aria-describedby={errors.primerApellido ? "register-first-surname-error" : undefined}
+                {...register("primerApellido", {
+                  required: "El primer apellido es obligatorio.",
+                  minLength: { value: 2, message: "Escribe al menos 2 caracteres." },
+                  maxLength: { value: 100, message: "No superes los 100 caracteres." },
+                  setValueAs: (valor) => valor.trim(),
+                })}
               />
+              {mostrarError("register-first-surname-error", errors.primerApellido)}
             </div>
             <div className="register-field">
               <label htmlFor="register-second-surname">Segundo apellido <span>(opcional)</span></label>
               <input
                 id="register-second-surname"
-                name="segundoApellido"
                 type="text"
-                minLength="2"
-                maxLength="100"
+                aria-invalid={Boolean(errors.segundoApellido)}
+                aria-describedby={errors.segundoApellido ? "register-second-surname-error" : undefined}
+                {...register("segundoApellido", {
+                  minLength: { value: 2, message: "Escribe al menos 2 caracteres." },
+                  maxLength: { value: 100, message: "No superes los 100 caracteres." },
+                  setValueAs: (valor) => valor.trim(),
+                })}
               />
+              {mostrarError("register-second-surname-error", errors.segundoApellido)}
             </div>
             <div className="register-field">
               <label htmlFor="register-phone">Teléfono <span>(opcional)</span></label>
               <input
                 id="register-phone"
-                name="telefono"
                 type="tel"
                 autoComplete="tel"
-                minLength="8"
-                maxLength="25"
-                pattern="[0-9+()\\s-]+"
+                aria-invalid={Boolean(errors.telefono)}
+                aria-describedby={errors.telefono ? "register-phone-error" : undefined}
+                {...register("telefono", {
+                  minLength: { value: 8, message: "Escribe al menos 8 caracteres." },
+                  maxLength: { value: 25, message: "No superes los 25 caracteres." },
+                  pattern: {
+                    value: /^[0-9+()\s-]+$/,
+                    message: "Usa solo números, espacios, paréntesis, + o guiones.",
+                  },
+                  setValueAs: (valor) => valor.trim(),
+                })}
               />
+              {mostrarError("register-phone-error", errors.telefono)}
             </div>
             <div className="register-field register-field-full">
-              <label htmlFor="register-email">Correo electrónico</label>
+              <label htmlFor="register-email">Correo electrónico <span className="register-required">*</span></label>
               <input
                 id="register-email"
-                name="correo"
                 type="email"
                 autoComplete="email"
-                maxLength="150"
-                required
+                aria-required="true"
+                aria-invalid={Boolean(errors.correo)}
+                aria-describedby={errors.correo ? "register-email-error" : undefined}
+                {...register("correo", {
+                  required: "El correo electrónico es obligatorio.",
+                  maxLength: { value: 150, message: "No superes los 150 caracteres." },
+                  pattern: {
+                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    message: "Escribe un correo electrónico válido.",
+                  },
+                  setValueAs: (valor) => valor.trim(),
+                })}
               />
+              {mostrarError("register-email-error", errors.correo)}
             </div>
             <div className="register-field">
-              <label htmlFor="register-password">Contraseña</label>
+              <label htmlFor="register-password">Contraseña <span className="register-required">*</span></label>
               <input
                 id="register-password"
-                name="password"
                 type="password"
                 autoComplete="new-password"
-                minLength="8"
-                maxLength="100"
-                pattern="(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9]).{8,100}"
-                aria-describedby="password-requirements"
-                required
+                aria-required="true"
+                aria-describedby={errors.password
+                  ? "password-requirements register-password-error"
+                  : "password-requirements"}
+                aria-invalid={Boolean(errors.password)}
+                {...register("password", {
+                  required: "La contraseña es obligatoria.",
+                  minLength: { value: 8, message: "Usa al menos 8 caracteres." },
+                  maxLength: { value: 100, message: "No superes los 100 caracteres." },
+                  pattern: {
+                    value: /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9]).{8,100}$/,
+                    message: "Incluye una mayúscula, una minúscula y un número.",
+                  },
+                  deps: "confirmPassword",
+                })}
               />
+              {mostrarError("register-password-error", errors.password)}
             </div>
             <div className="register-field">
-              <label htmlFor="register-confirm-password">Confirmar contraseña</label>
+              <label htmlFor="register-confirm-password">Confirmar contraseña <span className="register-required">*</span></label>
               <input
                 id="register-confirm-password"
-                name="confirmPassword"
                 type="password"
                 autoComplete="new-password"
-                minLength="8"
-                maxLength="100"
-                required
+                aria-required="true"
+                maxLength={100}
+                aria-invalid={Boolean(errors.confirmPassword)}
+                aria-describedby={errors.confirmPassword ? "register-confirm-password-error" : undefined}
+                {...register("confirmPassword", {
+                  required: "Confirma la contraseña.",
+                  maxLength: { value: 100, message: "No superes los 100 caracteres." },
+                  validate: (valor) =>
+                    valor === getValues("password") || "Las contraseñas no coinciden.",
+                })}
               />
+              {mostrarError("register-confirm-password-error", errors.confirmPassword)}
             </div>
           </div>
 
           <p className="register-password-note" id="password-requirements">
-            Usa al menos 8 caracteres, una mayúscula, una minúscula y un número.
+            Los campos con * son obligatorios. Usa al menos 8 caracteres, una mayúscula, una minúscula y un número.
           </p>
           {feedback && (
             <p className="register-feedback" role="status">
               {feedback}
             </p>
           )}
-          <button type="submit">Crear cuenta</button>
+          <button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Validando…" : "Crear cuenta"}
+          </button>
         </form>
         <p className="register-login-link">
           ¿Ya tienes una cuenta? <Link to="/login">Inicia sesión</Link>
