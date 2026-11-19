@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import loginTreatmentPhoto from "../assets/tratamiento-estetico-login.png";
 import { Button } from "../components/ui/button.jsx";
 import { enviarApi } from "../services/api.js";
@@ -90,7 +91,7 @@ function PaginaInicioSesion() {
           </p>
         )}
         <p className="register-login-link">
-          ¿No tienes cuenta? <a href="#registro">Regístrate</a>
+          ¿No tienes cuenta? <Link to="/registro">Regístrate</Link>
         </p>
       </div>
     </section>

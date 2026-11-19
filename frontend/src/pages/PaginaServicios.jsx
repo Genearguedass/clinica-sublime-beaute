@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import deepFacialCleansingPhoto from "../assets/limpieza-facial-profunda.png";
 import radiofrequencyFacialPhoto from "../assets/radiofrecuencia-facial.png";
 import relaxingMassagePhoto from "../assets/masaje-relajante.png";
@@ -212,7 +213,7 @@ function PaginaServicios() {
         )}
       </Dialog>
 
-      <a className="services-back-link" href="#inicio">Volver al inicio</a>
+      <Link className="services-back-link" to="/">Volver al inicio</Link>
     </div>
   );
 }

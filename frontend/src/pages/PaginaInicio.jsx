@@ -1,5 +1,7 @@
 import treatmentPhoto from "../assets/tratamiento-facial.png";
 
+import { Link } from "react-router-dom";
+
 function PaginaInicio() {
   return (
     <div className="home-page">
@@ -13,7 +15,7 @@ function PaginaInicio() {
             opciones de atención de la clínica.
           </p>
           <div className="hero-actions">
-            <a className="hero-link hero-link-primary" href="#servicios">Explorar tratamientos</a>
+            <Link className="hero-link hero-link-primary" to="/servicios">Explorar tratamientos</Link>
             <a className="hero-link hero-link-secondary" href="#clinica">Conocer la clínica</a>
           </div>
         </div>

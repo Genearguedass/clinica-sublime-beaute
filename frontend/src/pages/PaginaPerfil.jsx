@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { consultarApi } from "../services/api.js";
 
 function PaginaPerfil() {
@@ -68,7 +69,7 @@ function PaginaPerfil() {
           <button type="button" onClick={() => setIntento(intento + 1)}>
             Intentar de nuevo
           </button>
-          <a href="#login">Volver a iniciar sesión</a>
+          <Link to="/login">Volver a iniciar sesión</Link>
         </div>
       ) : !usuario ? (
         <div className="profile-layout">
@@ -82,7 +83,7 @@ function PaginaPerfil() {
             <span className="profile-session-status">Sesión no iniciada</span>
             <h2 id="profile-session-title">Tu perfil personal</h2>
             <p>Inicia sesión para consultar la información asociada a tu cuenta.</p>
-            <a className="profile-login-link" href="#login">Iniciar sesión</a>
+            <Link className="profile-login-link" to="/login">Iniciar sesión</Link>
           </section>
 
           <section className="profile-details-card" aria-labelledby="profile-details-title">

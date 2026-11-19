@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 function Footer() {
   return (
     <footer className="site-footer mt-auto">
@@ -9,9 +11,9 @@ function Footer() {
         </section>
         <nav className="site-footer-column" aria-label="Navegación del pie de página">
           <h3>Navegación</h3>
-          <a href="#inicio">Inicio</a>
-          <a href="#servicios">Servicios</a>
-          <a href="#login">Iniciar sesión</a>
+          <Link to="/">Inicio</Link>
+          <Link to="/servicios">Servicios</Link>
+          <Link to="/login">Iniciar sesión</Link>
         </nav>
         <section className="site-footer-column flex flex-col items-start">
           <h3>Contacto</h3>

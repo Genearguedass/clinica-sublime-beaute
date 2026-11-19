@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import registrationPhoto from "../assets/tratamiento-estetico-login.png";
 
 function PaginaRegistro() {
@@ -134,7 +135,7 @@ function PaginaRegistro() {
           <button type="submit">Crear cuenta</button>
         </form>
         <p className="register-login-link">
-          ¿Ya tienes una cuenta? <a href="#login">Inicia sesión</a>
+          ¿Ya tienes una cuenta? <Link to="/login">Inicia sesión</Link>
         </p>
       </div>
     </section>

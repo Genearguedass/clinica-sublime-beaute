@@ -1,7 +1,11 @@
+import { useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 
-function MainLayout({ currentPage, modulePages, children }) {
+function MainLayout({ modulePages, children }) {
+  const { pathname } = useLocation();
+  const currentPage = pathname === "/" ? "home" : pathname.split("/")[1];
+
   // Aplica estilos distintos al contenido de Inicio y de Iniciar sesión.
   const mainClasses = [
     "main-content",
@@ -11,7 +15,7 @@ function MainLayout({ currentPage, modulePages, children }) {
 
   return (
     <div className="app-shell flex min-h-screen flex-col">
-      <Navbar currentPage={currentPage} modulePages={modulePages} />
+      <Navbar modulePages={modulePages} />
       {/* Aquí se muestra el contenido de la página seleccionada. */}
       <main className={`${mainClasses} flex-1`}>{children}</main>
       <Footer />
