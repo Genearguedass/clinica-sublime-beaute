@@ -1,5 +1,6 @@
 import { useState } from "react";
 import loginTreatmentPhoto from "../assets/tratamiento-estetico-login.png";
+import { Button } from "../components/ui/button.jsx";
 import { enviarApi } from "../services/api.js";
 
 function PaginaInicioSesion() {
@@ -72,9 +73,13 @@ function PaginaInicioSesion() {
             required
           />
 
-          <button type="submit" disabled={cargando}>
+          <Button
+            className="mt-3 h-[50px] w-full cursor-pointer rounded-full text-[13px] font-semibold hover:bg-[#a77573] disabled:cursor-wait"
+            type="submit"
+            disabled={cargando}
+          >
             {cargando ? "Ingresando…" : "Iniciar sesión"}
-          </button>
+          </Button>
         </form>
         {mensaje && (
           <p

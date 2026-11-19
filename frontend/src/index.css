@@ -282,25 +282,6 @@ a {
   border-color: var(--rose);
   box-shadow: 0 0 0 3px rgba(185, 133, 131, .14);
 }
-.login-form button {
-  min-height: 50px;
-  margin-top: 12px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--rose);
-  color: #fff;
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 650;
-}
-.login-form button:hover {
-  background: #a77573;
-}
-.login-form button:disabled {
-  cursor: wait;
-  opacity: .7;
-}
 .login-feedback {
   margin: 14px 0 0;
   padding: 10px 12px;
