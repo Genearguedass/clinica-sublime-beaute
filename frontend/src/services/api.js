@@ -37,6 +37,26 @@ export async function enviarApi(ruta, datos) {
   return resultado.data ?? resultado;
 }
 
+// Actualiza un recurso mediante PATCH usando la sesión activa.
+export async function modificarApi(ruta, datos, token) {
+  const respuesta = await fetch(`${URL_API}${ruta}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(datos),
+  });
+
+  const resultado = await respuesta.json();
+
+  if (!respuesta.ok || resultado.success === false) {
+    throw new Error(resultado.message || "No se pudo completar la solicitud.");
+  }
+
+  return resultado.data ?? resultado;
+}
+
 // Sube una imagen y devuelve el nombre asignado por el API.
 export async function subirImagen(archivo) {
   const formulario = new FormData();

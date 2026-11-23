@@ -1,4 +1,4 @@
-import { consultarApi, enviarApi } from "./api.js";
+import { consultarApi, enviarApi, modificarApi } from "./api.js";
 
 // Obtiene los servicios disponibles en el API.
 export function obtenerServicios() {
@@ -98,4 +98,9 @@ export function crearCita(datos) {
 // Obtiene el detalle de una cita mediante su identificador.
 export function obtenerCitaPorId(id) {
   return consultarApi(`/citas/${id}`);
+}
+
+// Cancela una cita con el motivo indicado.
+export function cancelarCita(id, motivoCancelacion, token) {
+  return modificarApi(`/citas/${id}/cancelar`, { motivoCancelacion }, token);
 }
