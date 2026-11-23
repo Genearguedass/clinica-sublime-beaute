@@ -1,4 +1,4 @@
-import { consultarApi, enviarApi, modificarApi } from "./api.js";
+import { actualizarApi, consultarApi, enviarApi, modificarApi } from "./api.js";
 
 // Obtiene los servicios disponibles en el API.
 export function obtenerServicios() {
@@ -108,4 +108,14 @@ export function cancelarCita(id, motivoCancelacion, token) {
 // Cambia el estado de una cita al valor seleccionado.
 export function cambiarEstadoCita(id, estadoCitaId, token) {
   return modificarApi(`/citas/${id}/estado`, { estadoCitaId: Number(estadoCitaId) }, token);
+}
+
+// Consulta si el intervalo solicitado sigue disponible al editar una cita.
+export function consultarDisponibilidadCita(datos) {
+  return enviarApi("/citas/disponibilidad", datos);
+}
+
+// Actualiza los datos editables de una cita.
+export function actualizarCita(id, datos, token) {
+  return actualizarApi(`/citas/${id}`, datos, token);
 }

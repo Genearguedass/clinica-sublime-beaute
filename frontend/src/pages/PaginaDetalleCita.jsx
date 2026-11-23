@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";
 import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
@@ -30,6 +30,7 @@ function DatoCita({ etiqueta, children }) {
 
 function PaginaDetalleCita() {
   const { id } = useParams();
+  const location = useLocation();
   const [cita, setCita] = useState(null);
   const [estadosCita, setEstadosCita] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -195,6 +196,7 @@ function PaginaDetalleCita() {
         </div>
       ) : cita ? (
         <>
+          {location.state?.mensajeExito && <p className="register-feedback mb-4" role="status">{location.state.mensajeExito}</p>}
           <Card className="employee-card mx-auto w-full max-w-3xl gap-4">
             <div className="employee-card-heading">
               <h2>Cita #{cita.id}</h2>
@@ -227,6 +229,11 @@ function PaginaDetalleCita() {
             {cita.motivoCancelacion && <p>Motivo de cancelación: {cita.motivoCancelacion}</p>}
           </Card>
           {mensajeEstado && <p className="register-feedback mt-4" role="status">{mensajeEstado}</p>}
+          {puedeCambiarEstado && cita.estadoCita?.permiteEdicion && (
+            <Button asChild className="mt-6">
+              <Link to={`/citas/${id}/editar`}>Editar cita</Link>
+            </Button>
+          )}
           {puedeCambiarEstado && opcionesEstado.length > 0 && !mostrarCambioEstado && (
             <Button
               className="mt-6"

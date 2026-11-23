@@ -1,0 +1,317 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Button } from "../components/ui/button.jsx";
+import { Card } from "../components/ui/card.jsx";
+import { consultarApi } from "../services/api.js";
+import { obtenerTokenSesion } from "../lib/session.js";
+import { mostrarDuracion, mostrarPrecio } from "../lib/servicioUtils.js";
+import {
+  actualizarCita,
+  consultarDisponibilidadCita,
+  obtenerCitaPorId,
+  obtenerEmpleados,
+  obtenerServicios,
+  obtenerServiciosAdicionales,
+  obtenerUsuariosPorRol,
+} from "../services/catalogosService.js";
+
+function fechaLocalHoy() {
+  const hoy = new Date();
+  return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
+}
+
+function calcularHoraFin(horaInicio, duracion) {
+  if (!horaInicio || !duracion) return "";
+  const [horas, minutos] = horaInicio.split(":").map(Number);
+  const total = horas * 60 + minutos + Number(duracion);
+  if (total >= 24 * 60) return "";
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function nombreUsuario(usuario = {}) {
+  return [usuario.nombre, usuario.primerApellido, usuario.segundoApellido]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function PaginaEditarCita() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const token = obtenerTokenSesion();
+  const [cita, setCita] = useState(null);
+  const [usuario, setUsuario] = useState(null);
+  const [servicios, setServicios] = useState([]);
+  const [adicionales, setAdicionales] = useState([]);
+  const [clientes, setClientes] = useState([]);
+  const [empleados, setEmpleados] = useState([]);
+  const [datos, setDatos] = useState({
+    clienteId: "",
+    servicioId: "",
+    adicionalIds: [],
+    empleadoId: "",
+    fecha: "",
+    horaInicio: "",
+    observaciones: "",
+  });
+  const [cargando, setCargando] = useState(true);
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState("");
+  const [errorGuardado, setErrorGuardado] = useState("");
+  const [estadoDisponibilidad, setEstadoDisponibilidad] = useState({ cargando: false, disponible: null, motivo: "" });
+
+  useEffect(() => {
+    let sigueActivo = true;
+
+    async function cargarDatos() {
+      setCargando(true);
+      setError("");
+      try {
+        const [datosCita, perfil, catalogoServicios, catalogoAdicionales, catalogoEmpleados, catalogoClientes] = await Promise.all([
+          obtenerCitaPorId(id),
+          token ? consultarApi("/usuarios/perfil", token) : Promise.resolve(null),
+          obtenerServicios(),
+          obtenerServiciosAdicionales(),
+          obtenerEmpleados(),
+          obtenerUsuariosPorRol("Cliente"),
+        ]);
+        if (!sigueActivo) return;
+
+        setCita(datosCita);
+        setUsuario(perfil);
+        setServicios(catalogoServicios.filter((servicio) => servicio.activo));
+        setAdicionales(catalogoAdicionales.filter((adicional) => adicional.activo));
+        setEmpleados(catalogoEmpleados.filter((empleado) => empleado.activo));
+        setClientes(catalogoClientes.filter((cliente) => cliente.activo));
+        setDatos({
+          clienteId: String(datosCita.cliente?.id || ""),
+          servicioId: String(datosCita.servicio?.id || ""),
+          adicionalIds: (datosCita.adicionales || []).map((adicional) => Number(adicional.id)),
+          empleadoId: String(datosCita.empleado?.id || ""),
+          fecha: datosCita.fecha || "",
+          horaInicio: datosCita.horaInicio || "",
+          observaciones: datosCita.observaciones || "",
+        });
+      } catch (errorConsulta) {
+        if (sigueActivo) setError(errorConsulta.message);
+      } finally {
+        if (sigueActivo) setCargando(false);
+      }
+    }
+
+    cargarDatos();
+    return () => { sigueActivo = false; };
+  }, [id, token]);
+
+  const rol = usuario?.rol?.nombre;
+  const puedeEditar = Boolean(cita && usuario && cita.estadoCita?.permiteEdicion && (
+    rol === "Administrador" ||
+    (rol === "Empleado" && Number(usuario.id) === Number(cita.empleado?.usuario?.id))
+  ));
+  const servicio = servicios.find((item) => item.id === Number(datos.servicioId));
+  const empleadosDisponibles = useMemo(() => empleados.filter((empleado) =>
+    empleado.servicios?.some((item) => item.id === Number(datos.servicioId))
+  ), [datos.servicioId, empleados]);
+  const adicionalesSeleccionados = adicionales.filter((adicional) =>
+    datos.adicionalIds.includes(Number(adicional.id))
+  );
+  const costoAdicionales = adicionalesSeleccionados.reduce((total, adicional) => total + Number(adicional.precio), 0);
+  const costoTotal = servicio ? Number(servicio.precioBase) + costoAdicionales : 0;
+  const horaFin = calcularHoraFin(datos.horaInicio, servicio?.duracionMinutos);
+
+  useEffect(() => {
+    if (!cita || !puedeEditar || !servicio || !datos.empleadoId || !datos.fecha || !datos.horaInicio || !horaFin) {
+      setEstadoDisponibilidad({ cargando: false, disponible: null, motivo: "" });
+      return undefined;
+    }
+
+    let sigueActivo = true;
+    setEstadoDisponibilidad({ cargando: true, disponible: null, motivo: "" });
+
+    consultarDisponibilidadCita({
+      empleadoId: Number(datos.empleadoId),
+      servicioId: Number(datos.servicioId),
+      fecha: datos.fecha,
+      horaInicio: datos.horaInicio,
+      horaFin,
+      citaIdExcluir: Number(id),
+    }).then((resultado) => {
+      if (sigueActivo) {
+        setEstadoDisponibilidad({
+          cargando: false,
+          disponible: resultado.disponible,
+          motivo: resultado.motivo || "",
+        });
+      }
+    }).catch((errorConsulta) => {
+      if (sigueActivo) {
+        setEstadoDisponibilidad({ cargando: false, disponible: false, motivo: errorConsulta.message });
+      }
+    });
+
+    return () => { sigueActivo = false; };
+  }, [cita, datos.empleadoId, datos.fecha, datos.horaInicio, datos.servicioId, horaFin, id, puedeEditar, servicio]);
+
+  const actualizarCampo = (campo, valor) => {
+    setDatos((actuales) => ({ ...actuales, [campo]: valor }));
+    setErrorGuardado("");
+  };
+
+  const enviarFormulario = async (event) => {
+    event.preventDefault();
+    setErrorGuardado("");
+    if (!datos.clienteId || !datos.servicioId || !datos.empleadoId || !datos.fecha || !datos.horaInicio) {
+      setErrorGuardado("Completa cliente, servicio, empleado, fecha y hora de inicio.");
+      return;
+    }
+    const observaciones = datos.observaciones.trim();
+    if (observaciones && (observaciones.length < 3 || observaciones.length > 500)) {
+      setErrorGuardado("Las observaciones deben tener entre 3 y 500 caracteres, o dejarse vacías.");
+      return;
+    }
+    if (!estadoDisponibilidad.disponible) {
+      setErrorGuardado(estadoDisponibilidad.motivo || "Espera a que se valide la disponibilidad antes de guardar.");
+      return;
+    }
+    if (!servicio || !horaFin) {
+      setErrorGuardado("Revisa el servicio y el horario seleccionados.");
+      return;
+    }
+
+    setGuardando(true);
+    try {
+      await actualizarCita(id, {
+        clienteId: Number(datos.clienteId),
+        empleadoId: Number(datos.empleadoId),
+        servicioId: Number(datos.servicioId),
+        fecha: datos.fecha,
+        horaInicio: datos.horaInicio,
+        horaFin,
+        duracionMinutos: Number(servicio.duracionMinutos),
+        precioServicio: Number(servicio.precioBase),
+        costoAdicionales,
+        costoTotal,
+        observaciones: observaciones || null,
+        adicionalIds: datos.adicionalIds,
+      }, token);
+      navigate(`/citas/${id}`, { state: { mensajeExito: "La cita se actualizó correctamente." } });
+    } catch (errorSolicitud) {
+      setErrorGuardado(errorSolicitud.message);
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  if (cargando) return <p className="services-message" role="status">Cargando cita y datos…</p>;
+  if (error) return <div className="services-page"><p className="services-message services-error" role="alert">No se pudo cargar la cita: {error}</p><Button asChild variant="outline"><Link to={`/citas/${id}`}>Volver al detalle</Link></Button></div>;
+  if (!cita) return <p className="services-message">No se encontró la cita solicitada.</p>;
+  if (!puedeEditar) return <div className="services-page"><p className="services-message">No tienes permiso para editar esta cita o su estado actual no permite cambios.</p><Button asChild variant="outline"><Link to={`/citas/${id}`}>Volver al detalle</Link></Button></div>;
+
+  return (
+    <div className="services-page">
+      <section className="services-page-intro" aria-labelledby="edit-appointment-title">
+        <p className="eyebrow">SUBLIME BEAUTÉ · AGENDA</p>
+        <h1 id="edit-appointment-title">Editar cita</h1>
+        <p>Actualiza los datos de la cita. El costo, la duración y la disponibilidad se revisan antes de guardar.</p>
+      </section>
+
+      <Card className="mx-auto w-full max-w-3xl gap-5 p-6">
+        <form className="login-form service-create-form" onSubmit={enviarFormulario}>
+          <div>
+            <label htmlFor="edit-appointment-client">Cliente <span className="register-required">*</span></label>
+            <select id="edit-appointment-client" required value={datos.clienteId} onChange={(event) => actualizarCampo("clienteId", event.target.value)}>
+              <option value="">Selecciona un cliente</option>
+              {clientes.map((cliente) => <option key={cliente.id} value={cliente.id}>{nombreUsuario(cliente)} · {cliente.correo}</option>)}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="edit-appointment-service">Servicio principal <span className="register-required">*</span></label>
+            <select id="edit-appointment-service" required value={datos.servicioId} onChange={(event) => {
+              actualizarCampo("servicioId", event.target.value);
+              actualizarCampo("empleadoId", "");
+            }}>
+              <option value="">Selecciona un servicio</option>
+              {servicios.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="edit-appointment-employee">Empleado <span className="register-required">*</span></label>
+            <select id="edit-appointment-employee" required disabled={!servicio} value={datos.empleadoId} onChange={(event) => actualizarCampo("empleadoId", event.target.value)}>
+              <option value="">Selecciona un empleado</option>
+              {empleadosDisponibles.map((empleado) => <option key={empleado.id} value={empleado.id}>{nombreUsuario(empleado.usuario)}</option>)}
+            </select>
+            {servicio && empleadosDisponibles.length === 0 && <p className="services-message">No hay empleados activos asignados a este servicio.</p>}
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="edit-appointment-date">Fecha <span className="register-required">*</span></label>
+              <input id="edit-appointment-date" type="date" min={fechaLocalHoy()} required value={datos.fecha} onChange={(event) => actualizarCampo("fecha", event.target.value)} />
+            </div>
+            <div>
+              <label htmlFor="edit-appointment-time">Hora de inicio <span className="register-required">*</span></label>
+              <input id="edit-appointment-time" type="time" step="900" required value={datos.horaInicio} onChange={(event) => actualizarCampo("horaInicio", event.target.value)} />
+            </div>
+          </div>
+
+          <fieldset className="grid gap-3">
+            <legend className="text-sm font-semibold text-[var(--coffee)]">Servicios adicionales <span className="text-[var(--muted)]">(opcional)</span></legend>
+            {adicionales.length ? (
+              <div className="grid gap-2 sm:grid-cols-2">
+                {adicionales.map((adicional) => (
+                  <label className="flex items-center gap-2 rounded-md border border-[var(--line)] p-3 text-sm font-normal" key={adicional.id}>
+                    <input
+                      type="checkbox"
+                      checked={datos.adicionalIds.includes(Number(adicional.id))}
+                      onChange={(event) => {
+                        const ids = event.target.checked
+                          ? [...datos.adicionalIds, Number(adicional.id)]
+                          : datos.adicionalIds.filter((actual) => actual !== Number(adicional.id));
+                        actualizarCampo("adicionalIds", ids);
+                      }}
+                    />
+                    <span>{adicional.nombre} · {mostrarPrecio(adicional.precio)}</span>
+                  </label>
+                ))}
+              </div>
+            ) : <p className="services-message">No hay servicios adicionales activos.</p>}
+          </fieldset>
+
+          <div>
+            <label htmlFor="edit-appointment-notes">Observaciones <span>(opcional)</span></label>
+            <textarea id="edit-appointment-notes" rows={3} maxLength={500} value={datos.observaciones} onChange={(event) => actualizarCampo("observaciones", event.target.value)} />
+          </div>
+
+          <Card className="gap-3 border border-[var(--line)] bg-[#fffdfa] p-4 ring-0">
+            <h2 className="text-base font-semibold text-[var(--coffee)]">Resumen actualizado</h2>
+            <p>Servicio: <strong>{servicio?.nombre || "Selecciona un servicio"}</strong></p>
+            <p>Costo del servicio: <strong>{servicio ? mostrarPrecio(servicio.precioBase) : "—"}</strong></p>
+            <p>Costo de adicionales: <strong>{mostrarPrecio(costoAdicionales)}</strong></p>
+            <p>Costo total: <strong>{servicio ? mostrarPrecio(costoTotal) : "—"}</strong></p>
+            <p>Duración: <strong>{servicio ? mostrarDuracion(servicio.duracionMinutos) : "—"}</strong></p>
+            <p>Hora de finalización: <strong>{horaFin || "—"}</strong></p>
+          </Card>
+
+          {datos.empleadoId && datos.fecha && datos.horaInicio && (
+            <p className={estadoDisponibilidad.disponible ? "register-feedback" : "register-field-error"} role={estadoDisponibilidad.cargando ? "status" : "alert"}>
+              {estadoDisponibilidad.cargando
+                ? "Consultando disponibilidad…"
+                : estadoDisponibilidad.disponible
+                  ? "Horario disponible para esta cita."
+                  : estadoDisponibilidad.motivo || "El horario seleccionado no está disponible."}
+            </p>
+          )}
+          {errorGuardado && <p className="register-field-error" role="alert">{errorGuardado}</p>}
+          <Button type="submit" disabled={guardando || estadoDisponibilidad.cargando || estadoDisponibilidad.disponible !== true || clientes.length === 0}>
+            {guardando ? "Guardando cambios…" : "Guardar cambios"}
+          </Button>
+        </form>
+      </Card>
+
+      <Button asChild className="mt-6" variant="outline"><Link to={`/citas/${id}`}>Volver al detalle</Link></Button>
+    </div>
+  );
+}
+
+export default PaginaEditarCita;
