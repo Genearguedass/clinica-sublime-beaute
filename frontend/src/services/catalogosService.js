@@ -90,6 +90,10 @@ export function obtenerCitas() {
   return consultarApi("/citas");
 }
 
+// Registra una cita con los costos y la duración calculados en el frontend.
+export function crearCita(datos) {
+  return enviarApi("/citas", datos);
+}
 
 // Obtiene el detalle de una cita mediante su identificador.
 export function obtenerCitaPorId(id) {

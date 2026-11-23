@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";
 import { Button } from "../components/ui/button.jsx";
 import {
@@ -19,6 +19,7 @@ import {
 } from "../lib/citaUtils.js";
 
 function PaginaCitas() {
+  const location = useLocation();
   const [citas, setCitas] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
@@ -58,6 +59,12 @@ function PaginaCitas() {
           <Link to="/citas/calculo">Calcular costo y duración</Link>
         </Button>
       </section>
+
+      {location.state?.mensajeExito && (
+        <p className="register-feedback" role="status">
+          {location.state.mensajeExito}
+        </p>
+      )}
 
       {cargando ? (
         <p className="services-message" role="status">Cargando citas…</p>
