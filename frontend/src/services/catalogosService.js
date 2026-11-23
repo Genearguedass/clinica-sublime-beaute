@@ -25,6 +25,11 @@ export function obtenerServicioAdicionalPorId(id) {
   return consultarApi(`/servicios-adicionales/${id}`);
 }
 
+// Crea un servicio adicional en el API.
+export function crearServicioAdicional(datos) {
+  return enviarApi("/servicios-adicionales", datos);
+}
+
 // Obtiene los empleados registrados.
 export function obtenerEmpleados() {
   return consultarApi("/empleados");

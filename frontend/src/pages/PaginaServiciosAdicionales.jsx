@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "../components/ui/button.jsx";
 import { mostrarPrecio } from "../lib/servicioUtils.js";
 import { obtenerServiciosAdicionales } from "../services/catalogosService.js";
 
 function PaginaServiciosAdicionales() {
+  const location = useLocation();
   const [adicionales, setAdicionales] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
@@ -50,6 +51,12 @@ function PaginaServiciosAdicionales() {
           <Link to="/adicionales/nuevo">Crear servicio adicional</Link>
         </Button>
       </section>
+
+      {location.state?.mensajeExito && (
+        <p className="register-feedback" role="status">
+          {location.state.mensajeExito}
+        </p>
+      )}
 
       {cargando ? (
         <p className="services-message" role="status">Cargando servicios adicionales…</p>

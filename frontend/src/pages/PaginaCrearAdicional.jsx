@@ -1,8 +1,8 @@
-import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
+import { crearServicioAdicional } from "../services/catalogosService.js";
 
 function ErrorCampo({ error }) {
   return error ? (
@@ -11,10 +11,11 @@ function ErrorCampo({ error }) {
 }
 
 function PaginaCrearAdicional() {
-  const [feedback, setFeedback] = useState("");
+  const navigate = useNavigate();
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm({
     mode: "onBlur",
@@ -25,10 +26,18 @@ function PaginaCrearAdicional() {
     },
   });
 
-  const onSubmit = () => {
-    setFeedback(
-      "Los datos del servicio adicional son válidos. Su conexión con el API se agregará en la clase 22."
-    );
+  const onSubmit = async (datos) => {
+    try {
+      await crearServicioAdicional(datos);
+      navigate("/adicionales", {
+        state: { mensajeExito: "Servicio adicional creado correctamente." },
+      });
+    } catch (errorCreacion) {
+      setError("root.server", {
+        type: "server",
+        message: errorCreacion.message,
+      });
+    }
   };
 
   return (
@@ -102,10 +111,14 @@ function PaginaCrearAdicional() {
             <ErrorCampo error={errors.precio} />
           </div>
 
-          {feedback && <p className="register-feedback" role="status">{feedback}</p>}
+          {errors.root?.server && (
+            <p className="register-field-error" role="alert">
+              {errors.root.server.message}
+            </p>
+          )}
 
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Validando…" : "Validar servicio adicional"}
+            {isSubmitting ? "Guardando servicio…" : "Crear servicio adicional"}
           </Button>
         </form>
       </Card>
