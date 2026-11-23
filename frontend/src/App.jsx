@@ -5,6 +5,7 @@ import PaginaRegistro from "./pages/PaginaRegistro.jsx";
 import PaginaPerfil from "./pages/PaginaPerfil.jsx";
 import PaginaServicios from "./pages/PaginaServicios.jsx";
 import PaginaDetalleServicio from "./pages/PaginaDetalleServicio.jsx";
+import PaginaEditarServicio from "./pages/PaginaEditarServicio.jsx";
 import PaginaCrearServicio from "./pages/PaginaCrearServicio.jsx";
 import PaginaServiciosAdicionales from "./pages/PaginaServiciosAdicionales.jsx";
 import PaginaDetalleAdicional from "./pages/PaginaDetalleAdicional.jsx";
@@ -35,6 +36,7 @@ function App() {
           <Route path="/registro" element={<PaginaRegistro />} />
           <Route path="/perfil" element={<PaginaPerfil />} />
           <Route path="/servicios/nuevo" element={<PaginaCrearServicio />} />
+          <Route path="/servicios/:id/editar" element={<PaginaEditarServicio />} />
           <Route path="/servicios/:id" element={<PaginaDetalleServicio />} />
           <Route path="/servicios" element={<PaginaServicios />} />
           <Route path="/adicionales/nuevo" element={<PaginaCrearAdicional />} />

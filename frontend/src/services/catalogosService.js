@@ -15,6 +15,11 @@ export function crearServicio(datos) {
   return enviarApi("/servicios", datos);
 }
 
+// Actualiza todos los datos editables de un servicio.
+export function actualizarServicio(id, datos, token) {
+  return actualizarApi(`/servicios/${id}`, datos, token);
+}
+
 // Obtiene los servicios adicionales registrados.
 export function obtenerServiciosAdicionales() {
   return consultarApi("/servicios-adicionales");
