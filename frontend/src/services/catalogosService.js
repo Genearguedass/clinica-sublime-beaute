@@ -1,4 +1,4 @@
-import { consultarApi } from "./api.js";
+import { consultarApi, enviarApi } from "./api.js";
 
 // Obtiene los servicios disponibles en el API.
 export function obtenerServicios() {
@@ -8,6 +8,11 @@ export function obtenerServicios() {
 // Obtiene el detalle de un servicio mediante su identificador.
 export function obtenerServicioPorId(id) {
   return consultarApi(`/servicios/${id}`);
+}
+
+// Crea un servicio con los datos validados del formulario.
+export function crearServicio(datos) {
+  return enviarApi("/servicios", datos);
 }
 
 // Obtiene los servicios adicionales registrados.

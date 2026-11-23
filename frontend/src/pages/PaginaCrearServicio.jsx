@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
 import CargadorImagen from "../components/CargadorImagen.jsx";
-import { obtenerEspecialidades } from "../services/catalogosService.js";
+import { crearServicio, obtenerEspecialidades } from "../services/catalogosService.js";
+import { subirImagen } from "../services/api.js";
 
 function ErrorCampo({ error }) {
   return error ? (
@@ -13,12 +14,12 @@ function ErrorCampo({ error }) {
 }
 
 function PaginaCrearServicio() {
+  const navigate = useNavigate();
   const [especialidades, setEspecialidades] = useState([]);
   const [cargandoEspecialidades, setCargandoEspecialidades] = useState(true);
   const [errorEspecialidades, setErrorEspecialidades] = useState("");
   const [intento, setIntento] = useState(0);
   const [imagen, setImagen] = useState(null);
-  const [feedback, setFeedback] = useState("");
   const {
     register,
     handleSubmit,
@@ -60,8 +61,8 @@ function PaginaCrearServicio() {
     };
   }, [intento]);
 
-  const onSubmit = () => {
-    setFeedback("");
+  const onSubmit = async (datos) => {
+    clearErrors("root.server");
 
     if (!imagen) {
       setError("imagen", {
@@ -71,9 +72,18 @@ function PaginaCrearServicio() {
       return;
     }
 
-    setFeedback(
-      "Los datos del servicio son válidos. Su conexión con el API se agregará en la clase 22."
-    );
+    try {
+      const nombreImagen = await subirImagen(imagen);
+      await crearServicio({ ...datos, imagen: nombreImagen });
+      navigate("/servicios", {
+        state: { mensajeExito: "Servicio creado correctamente." },
+      });
+    } catch (errorCreacion) {
+      setError("root.server", {
+        type: "server",
+        message: errorCreacion.message,
+      });
+    }
   };
 
   return (
@@ -212,15 +222,19 @@ function PaginaCrearServicio() {
             onImageChange={(archivo) => {
               setImagen(archivo);
               if (archivo) clearErrors("imagen");
-              setFeedback("");
+              clearErrors("root.server");
             }}
           />
           <ErrorCampo error={errors.imagen} />
 
-          {feedback && <p className="register-feedback" role="status">{feedback}</p>}
+          {errors.root?.server && (
+            <p className="register-field-error" role="alert">
+              {errors.root.server.message}
+            </p>
+          )}
 
           <Button type="submit" disabled={isSubmitting || cargandoEspecialidades}>
-            {isSubmitting ? "Validando…" : "Validar servicio"}
+            {isSubmitting ? "Guardando servicio…" : "Crear servicio"}
           </Button>
         </form>
       </Card>

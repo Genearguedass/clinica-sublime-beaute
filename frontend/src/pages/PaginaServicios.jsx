@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";
 import { Card } from "../components/ui/card.jsx";
 import { Button } from "../components/ui/button.jsx";
@@ -11,6 +11,7 @@ import {
 import { obtenerServicios } from "../services/catalogosService.js";
 
 function PaginaServicios() {
+  const location = useLocation();
   const [servicios, setServicios] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
@@ -56,6 +57,12 @@ function PaginaServicios() {
           <Link to="/servicios/nuevo">Crear servicio</Link>
         </Button>
       </section>
+
+      {location.state?.mensajeExito && (
+        <p className="register-feedback" role="status">
+          {location.state.mensajeExito}
+        </p>
+      )}
 
       {cargando ? (
         <p className="services-message" role="status">Cargando servicios…</p>
