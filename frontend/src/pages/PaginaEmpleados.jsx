@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";
 import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
 import { obtenerEmpleados } from "../services/catalogosService.js";
 
 function PaginaEmpleados() {
+  const location = useLocation();
   const [empleados, setEmpleados] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
@@ -51,6 +52,12 @@ function PaginaEmpleados() {
           <Link to="/empleados/nuevo">Crear empleado</Link>
         </Button>
       </section>
+
+      {location.state?.mensajeExito && (
+        <p className="register-feedback" role="status">
+          {location.state.mensajeExito}
+        </p>
+      )}
 
       {cargando ? (
         <p className="services-message" role="status">Cargando empleados…</p>

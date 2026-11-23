@@ -45,6 +45,11 @@ export function obtenerEmpleadoPorId(id) {
   return consultarApi(`/empleados/${id}`);
 }
 
+// Crea un empleado y asigna sus servicios.
+export function crearEmpleado(datos) {
+  return enviarApi("/empleados", datos);
+}
+
 // Consulta la agenda del empleado para una fecha específica.
 export function obtenerAgendaEmpleado(id, fecha) {
   return consultarApi(`/empleados/${id}/agenda?fecha=${encodeURIComponent(fecha)}`);

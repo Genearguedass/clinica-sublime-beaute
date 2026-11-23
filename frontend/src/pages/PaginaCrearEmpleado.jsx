@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
 import {
+  crearEmpleado,
   obtenerEmpleados,
   obtenerEspecialidades,
   obtenerServicios,
@@ -23,6 +24,7 @@ function nombreUsuario(usuario) {
 }
 
 function PaginaCrearEmpleado() {
+  const navigate = useNavigate();
   const [usuarios, setUsuarios] = useState([]);
   const [especialidades, setEspecialidades] = useState([]);
   const [servicios, setServicios] = useState([]);
@@ -30,11 +32,11 @@ function PaginaCrearEmpleado() {
   const [cargandoDatos, setCargandoDatos] = useState(true);
   const [errorDatos, setErrorDatos] = useState("");
   const [intento, setIntento] = useState(0);
-  const [feedback, setFeedback] = useState("");
   const {
     register,
     handleSubmit,
     control,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm({
     mode: "onBlur",
@@ -87,10 +89,23 @@ function PaginaCrearEmpleado() {
     (usuario) => usuario.activo && !usuario.empleado
   );
 
-  const onSubmit = () => {
-    setFeedback(
-      "Los datos del empleado son válidos. Su conexión con el API se agregará en la clase 22."
-    );
+  const onSubmit = async (datos) => {
+    const datosEmpleado = {
+      ...datos,
+      descripcion: datos.descripcion || null,
+    };
+
+    try {
+      await crearEmpleado(datosEmpleado);
+      navigate("/empleados", {
+        state: { mensajeExito: "Empleado creado correctamente." },
+      });
+    } catch (errorCreacion) {
+      setError("root.server", {
+        type: "server",
+        message: errorCreacion.message,
+      });
+    }
   };
 
   return (
@@ -251,13 +266,17 @@ function PaginaCrearEmpleado() {
               <ErrorCampo error={errors.servicioIds} />
             </fieldset>
 
-            {feedback && <p className="register-feedback" role="status">{feedback}</p>}
+            {errors.root?.server && (
+              <p className="register-field-error" role="alert">
+                {errors.root.server.message}
+              </p>
+            )}
 
             <Button
               type="submit"
               disabled={isSubmitting || usuariosDisponibles.length === 0 || servicios.length === 0 || especialidades.length === 0}
             >
-              {isSubmitting ? "Validando…" : "Validar empleado"}
+              {isSubmitting ? "Guardando empleado…" : "Crear empleado"}
             </Button>
           </form>
         )}
