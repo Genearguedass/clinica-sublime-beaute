@@ -11,8 +11,11 @@ import {
 } from "../lib/servicioUtils.js";
 import {
   crearCita,
+  obtenerAgendaEmpleado,
   obtenerEmpleados,
   obtenerEstadosCita,
+  obtenerHorarios,
+  obtenerRestricciones,
   obtenerServicios,
   obtenerServiciosAdicionales,
   obtenerUsuariosPorRol,
@@ -34,6 +37,24 @@ function calcularHoraFin(horaInicio, duracionMinutos) {
   return `${String(Math.floor(totalMinutos / 60)).padStart(2, "0")}:${String(totalMinutos % 60).padStart(2, "0")}`;
 }
 
+function horaAMinutos(hora) {
+  if (!hora) return null;
+  const [horas, minutos] = hora.split(":").map(Number);
+  return horas * 60 + minutos;
+}
+
+function minutosAHora(minutos) {
+  return `${String(Math.floor(minutos / 60)).padStart(2, "0")}:${String(minutos % 60).padStart(2, "0")}`;
+}
+
+function nombreDia(fecha) {
+  return new Intl.DateTimeFormat("es-CR", { weekday: "long" })
+    .format(new Date(`${fecha}T12:00:00`))
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("es");
+}
+
 function nombreUsuario(usuario = {}) {
   return [usuario.nombre, usuario.primerApellido, usuario.segundoApellido]
     .filter(Boolean)
@@ -48,6 +69,15 @@ function PaginaCalculoCita() {
   const [empleados, setEmpleados] = useState([]);
   const [estadoPendiente, setEstadoPendiente] = useState(null);
   const [usuarioCreador, setUsuarioCreador] = useState(null);
+  const [agendaDia, setAgendaDia] = useState(null);
+  const [horariosAtencion, setHorariosAtencion] = useState([]);
+  const [restriccionesDia, setRestriccionesDia] = useState([]);
+  const [estadoDisponibilidad, setEstadoDisponibilidad] = useState({
+    cargando: false,
+    error: "",
+    disponible: false,
+  });
+  const [intentoDisponibilidad, setIntentoDisponibilidad] = useState(0);
   const [cargando, setCargando] = useState(true);
   const [error, setErrorCatalogos] = useState("");
   const [errorAcceso, setErrorAcceso] = useState(false);
@@ -93,8 +123,119 @@ function PaginaCalculoCita() {
     [empleados, servicioId]
   );
   const empleadoId = watch("empleadoId");
+  const fecha = watch("fecha");
   const horaInicio = watch("horaInicio");
   const horaFin = calcularHoraFin(horaInicio, servicioSeleccionado?.duracionMinutos);
+
+  const horariosDelDia = useMemo(() => {
+    if (!fecha) return [];
+    const dia = nombreDia(fecha);
+    return horariosAtencion.filter((horario) =>
+      horario.activo && horario.diaSemana?.nombre?.normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLocaleLowerCase("es") === dia
+    );
+  }, [fecha, horariosAtencion]);
+
+  const citasOcupadas = useMemo(() =>
+    (agendaDia?.citas || []).filter((cita) =>
+      cita.estadoCita?.bloqueaDisponibilidad !== false
+    ), [agendaDia]);
+
+  const horariosDisponibles = useMemo(() => {
+    if (!servicioSeleccionado || !agendaDia || !fecha || !empleadoId) return [];
+    const duracion = Number(servicioSeleccionado.duracionMinutos);
+    const ahora = new Date();
+    const minutoActual = ahora.getHours() * 60 + ahora.getMinutes();
+    const esHoy = fecha === fechaLocalHoy();
+    const bloqueos = [
+      ...citasOcupadas.map((cita) => ({
+        inicio: horaAMinutos(cita.horaInicio),
+        fin: horaAMinutos(cita.horaFin),
+      })),
+      ...restriccionesDia.map((restriccion) => ({
+        inicio: restriccion.todoElDia ? 0 : horaAMinutos(restriccion.horaInicio),
+        fin: restriccion.todoElDia ? 24 * 60 : horaAMinutos(restriccion.horaFin),
+      })),
+    ];
+    const disponibles = [];
+
+    for (const horario of horariosDelDia) {
+      const inicioHorario = horaAMinutos(horario.horaInicio);
+      const finHorario = horaAMinutos(horario.horaFin);
+      if (inicioHorario === null || finHorario === null) continue;
+      let inicio = Math.ceil(inicioHorario / 15) * 15;
+
+      while (inicio + duracion <= finHorario) {
+        const fin = inicio + duracion;
+        const ocupado = bloqueos.some((bloqueo) =>
+          bloqueo.inicio !== null && bloqueo.fin !== null &&
+          inicio < bloqueo.fin && fin > bloqueo.inicio
+        );
+        if (!ocupado && (!esHoy || inicio > minutoActual)) {
+          disponibles.push(minutosAHora(inicio));
+        }
+        inicio += 15;
+      }
+    }
+
+    return [...new Set(disponibles)];
+  }, [agendaDia, citasOcupadas, empleadoId, fecha, horariosDelDia, restriccionesDia, servicioSeleccionado]);
+
+  const horaSeleccionadaDisponible = horariosDisponibles.includes(horaInicio);
+
+  useEffect(() => {
+    setValue("horaInicio", "");
+  }, [empleadoId, fecha, setValue]);
+
+  useEffect(() => {
+    if (horaInicio && !horariosDisponibles.includes(horaInicio)) {
+      setValue("horaInicio", "");
+    }
+  }, [horaInicio, horariosDisponibles, setValue]);
+
+  useEffect(() => {
+    if (!empleadoId || !fecha) {
+      setAgendaDia(null);
+      setHorariosAtencion([]);
+      setRestriccionesDia([]);
+      setEstadoDisponibilidad({ cargando: false, error: "", disponible: false });
+      return undefined;
+    }
+
+    let sigueActivo = true;
+    setEstadoDisponibilidad({ cargando: true, error: "", disponible: false });
+
+    async function consultarDisponibilidad() {
+      try {
+        const [agenda, horarios, restricciones] = await Promise.all([
+          obtenerAgendaEmpleado(empleadoId, fecha),
+          obtenerHorarios(),
+          obtenerRestricciones(),
+        ]);
+        if (!sigueActivo) return;
+
+        const restriccionesAplicables = restricciones.filter((restriccion) =>
+          restriccion.activo && restriccion.fecha === fecha &&
+          (restriccion.empleadoId === null || restriccion.empleadoId === undefined ||
+            Number(restriccion.empleadoId) === Number(empleadoId))
+        );
+        setAgendaDia(agenda);
+        setHorariosAtencion(horarios);
+        setRestriccionesDia(restriccionesAplicables);
+        setEstadoDisponibilidad({ cargando: false, error: "", disponible: true });
+      } catch (errorConsulta) {
+        if (!sigueActivo) return;
+        setAgendaDia(null);
+        setHorariosAtencion([]);
+        setRestriccionesDia([]);
+        setEstadoDisponibilidad({ cargando: false, error: errorConsulta.message, disponible: false });
+      }
+    }
+
+    consultarDisponibilidad();
+    return () => { sigueActivo = false; };
+  }, [empleadoId, fecha, intentoDisponibilidad]);
 
   useEffect(() => {
     if (empleadoId && !empleadosDisponibles.some(
@@ -157,6 +298,13 @@ function PaginaCalculoCita() {
 
   const onSubmit = async (datos) => {
     clearErrors("root.server");
+    if (!estadoDisponibilidad.disponible || !horaSeleccionadaDisponible) {
+      setErrorFormulario("root.server", {
+        type: "validate",
+        message: "Selecciona un horario disponible para continuar.",
+      });
+      return;
+    }
     if (!servicioSeleccionado || !horaFin || !estadoPendiente || !usuarioCreador) {
       setErrorFormulario("root.server", {
         type: "validate",
@@ -319,20 +467,70 @@ function PaginaCalculoCita() {
               </div>
               <div>
                 <label htmlFor="appointment-time">Hora de inicio <span className="register-required">*</span></label>
-                <input
+                <select
                   id="appointment-time"
-                  type="time"
-                  step="900"
+                  disabled={!servicioSeleccionado || !empleadoId || !fecha || estadoDisponibilidad.cargando || !estadoDisponibilidad.disponible || horariosDisponibles.length === 0}
                   aria-required="true"
                   aria-invalid={Boolean(errors.horaInicio)}
                   {...register("horaInicio", {
                     required: "Selecciona una hora de inicio.",
-                    validate: (valor) => !valor || !servicioSeleccionado || Boolean(calcularHoraFin(valor, servicioSeleccionado.duracionMinutos)) || "La duración del servicio no puede pasar de medianoche.",
+                    validate: (valor) => !valor || horariosDisponibles.includes(valor) || "Ese horario ya no está disponible.",
                   })}
-                />
+                >
+                  <option value="">
+                    {!empleadoId || !fecha ? "Selecciona empleado y fecha" : estadoDisponibilidad.cargando ? "Consultando disponibilidad…" : horariosDisponibles.length ? "Selecciona un horario disponible" : "No hay horarios disponibles"}
+                  </option>
+                  {horariosDisponibles.map((hora) => <option key={hora} value={hora}>{hora}</option>)}
+                </select>
                 {errors.horaInicio && <p className="register-field-error" role="alert">{errors.horaInicio.message}</p>}
               </div>
             </div>
+
+            {empleadoId && fecha && (
+              <Card className="gap-3 border border-[var(--line)] bg-[#fffdfa] p-4 ring-0" aria-live="polite">
+                <div>
+                  <h2 className="text-base font-semibold text-[var(--coffee)]">Disponibilidad del empleado</h2>
+                  <p className="text-sm text-[var(--muted)]">{fecha} · {servicioSeleccionado ? mostrarDuracion(servicioSeleccionado.duracionMinutos) : "Selecciona un servicio para calcular los espacios"}</p>
+                </div>
+                {estadoDisponibilidad.cargando ? (
+                  <p role="status">Consultando agenda, horario y restricciones…</p>
+                ) : estadoDisponibilidad.error ? (
+                  <div className="services-error" role="alert">
+                    <p>No se pudo consultar la disponibilidad: {estadoDisponibilidad.error}</p>
+                    <button type="button" onClick={() => setIntentoDisponibilidad((intento) => intento + 1)}>Intentar de nuevo</button>
+                  </div>
+                ) : estadoDisponibilidad.disponible ? (
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <section>
+                      <h3 className="text-sm font-semibold">Horario de atención</h3>
+                      {horariosDelDia.length ? horariosDelDia.map((horario) => (
+                        <p key={horario.id}>{horario.horaInicio}–{horario.horaFin}</p>
+                      )) : <p>No hay atención este día.</p>}
+                    </section>
+                    <section>
+                      <h3 className="text-sm font-semibold">Citas ocupadas</h3>
+                      {citasOcupadas.length ? citasOcupadas.map((cita) => (
+                        <p key={cita.id}>{cita.horaInicio}–{cita.horaFin} · {cita.servicio?.nombre || "Cita"}</p>
+                      )) : <p>Sin citas ocupadas.</p>}
+                    </section>
+                    <section>
+                      <h3 className="text-sm font-semibold">Restricciones</h3>
+                      {restriccionesDia.length ? restriccionesDia.map((restriccion) => (
+                        <p key={restriccion.id}>
+                          {restriccion.todoElDia ? "Todo el día" : `${restriccion.horaInicio || "—"}–${restriccion.horaFin || "—"}`}
+                          {restriccion.motivo ? ` · ${restriccion.motivo}` : ""}
+                        </p>
+                      )) : <p>Sin restricciones.</p>}
+                    </section>
+                    <p className="sm:col-span-3" role="status">
+                      {horariosDisponibles.length
+                        ? `${horariosDisponibles.length} horas de inicio disponibles para este servicio.`
+                        : "No hay horarios que permitan completar este servicio en la fecha seleccionada."}
+                    </p>
+                  </div>
+                ) : null}
+              </Card>
+            )}
 
             <div>
               <label htmlFor="appointment-notes">Observaciones <span>(opcional)</span></label>
