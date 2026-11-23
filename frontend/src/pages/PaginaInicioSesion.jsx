@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import loginTreatmentPhoto from "../assets/tratamiento-estetico-login.png";
 import { Button } from "../components/ui/button.jsx";
 import { guardarTokenSesion } from "../lib/session.js";
 import { enviarApi } from "../services/api.js";
 
 function PaginaInicioSesion() {
+  const location = useLocation();
   const [cargando, setCargando] = useState(false);
-  const [mensaje, setMensaje] = useState("");
+  const [mensaje, setMensaje] = useState(() => location.state?.mensajeExito || "");
   const [hayError, setHayError] = useState(false);
 
   const handleSubmit = async (event) => {

@@ -1,14 +1,16 @@
-import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import registrationPhoto from "../assets/tratamiento-estetico-login.png";
+import { registrarCliente } from "../services/usuariosService.js";
 
 function PaginaRegistro() {
-  const [feedback, setFeedback] = useState("");
+  const navigate = useNavigate();
   const {
     register,
     handleSubmit,
     getValues,
+    setError,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm({
     mode: "onBlur",
@@ -23,10 +25,28 @@ function PaginaRegistro() {
     },
   });
 
-  const onSubmit = () => {
-    setFeedback(
-      "El formulario está listo; la conexión con el API se agregará en la siguiente etapa."
-    );
+  const onSubmit = async (datos) => {
+    clearErrors("root.server");
+    const datosCliente = {
+      nombre: datos.nombre,
+      primerApellido: datos.primerApellido,
+      segundoApellido: datos.segundoApellido || null,
+      telefono: datos.telefono || null,
+      correo: datos.correo,
+      password: datos.password,
+    };
+
+    try {
+      await registrarCliente(datosCliente);
+      navigate("/login", {
+        state: { mensajeExito: "Cuenta creada. Ya puedes iniciar sesión." },
+      });
+    } catch (errorRegistro) {
+      setError("root.server", {
+        type: "server",
+        message: errorRegistro.message,
+      });
+    }
   };
 
   const mostrarError = (id, error) => error && (
@@ -198,13 +218,13 @@ function PaginaRegistro() {
           <p className="register-password-note" id="password-requirements">
             Los campos con * son obligatorios. Usa al menos 8 caracteres, una mayúscula, una minúscula y un número.
           </p>
-          {feedback && (
-            <p className="register-feedback" role="status">
-              {feedback}
+          {errors.root?.server && (
+            <p className="register-field-error" role="alert">
+              {errors.root.server.message}
             </p>
           )}
           <button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Validando…" : "Crear cuenta"}
+            {isSubmitting ? "Creando cuenta…" : "Crear cuenta"}
           </button>
         </form>
         <p className="register-login-link">
