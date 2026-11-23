@@ -104,3 +104,8 @@ export function obtenerCitaPorId(id) {
 export function cancelarCita(id, motivoCancelacion, token) {
   return modificarApi(`/citas/${id}/cancelar`, { motivoCancelacion }, token);
 }
+
+// Cambia el estado de una cita al valor seleccionado.
+export function cambiarEstadoCita(id, estadoCitaId, token) {
+  return modificarApi(`/citas/${id}/estado`, { estadoCitaId: Number(estadoCitaId) }, token);
+}

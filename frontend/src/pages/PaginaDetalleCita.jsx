@@ -10,7 +10,12 @@ import {
   mostrarMontoCita,
   obtenerNombreUsuario,
 } from "../lib/citaUtils.js";
-import { cancelarCita, obtenerCitaPorId } from "../services/catalogosService.js";
+import {
+  cambiarEstadoCita,
+  cancelarCita,
+  obtenerCitaPorId,
+  obtenerEstadosCita,
+} from "../services/catalogosService.js";
 import { consultarApi } from "../services/api.js";
 import { obtenerTokenSesion } from "../lib/session.js";
 
@@ -26,6 +31,7 @@ function DatoCita({ etiqueta, children }) {
 function PaginaDetalleCita() {
   const { id } = useParams();
   const [cita, setCita] = useState(null);
+  const [estadosCita, setEstadosCita] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [usuarioActual, setUsuarioActual] = useState(null);
@@ -34,6 +40,11 @@ function PaginaDetalleCita() {
   const [cancelando, setCancelando] = useState(false);
   const [errorCancelacion, setErrorCancelacion] = useState("");
   const [mensajeCancelacion, setMensajeCancelacion] = useState("");
+  const [mostrarCambioEstado, setMostrarCambioEstado] = useState(false);
+  const [estadoSeleccionado, setEstadoSeleccionado] = useState("");
+  const [actualizandoEstado, setActualizandoEstado] = useState(false);
+  const [errorEstado, setErrorEstado] = useState("");
+  const [mensajeEstado, setMensajeEstado] = useState("");
   const token = obtenerTokenSesion();
 
   useEffect(() => {
@@ -59,6 +70,19 @@ function PaginaDetalleCita() {
       sigueActivo = false;
     };
   }, [id]);
+
+  useEffect(() => {
+    let sigueActivo = true;
+    obtenerEstadosCita()
+      .then((estados) => {
+        if (sigueActivo) setEstadosCita(estados.filter((estado) => estado.activo));
+      })
+      .catch(() => {
+        if (sigueActivo) setEstadosCita([]);
+      });
+
+    return () => { sigueActivo = false; };
+  }, []);
 
   useEffect(() => {
     let sigueActivo = true;
@@ -93,6 +117,21 @@ function PaginaDetalleCita() {
     return false;
   }, [cita, usuarioActual]);
 
+  const puedeCambiarEstado = useMemo(() => {
+    if (!cita || !usuarioActual || ["Cancelada", "Finalizada"].includes(cita.estadoCita?.nombre)) {
+      return false;
+    }
+
+    const rol = usuarioActual.rol?.nombre;
+    if (rol === "Administrador") return true;
+    return rol === "Empleado" &&
+      Number(usuarioActual.id) === Number(cita.empleado?.usuario?.id);
+  }, [cita, usuarioActual]);
+
+  const opcionesEstado = estadosCita.filter((estado) =>
+    estado.nombre !== "Cancelada" && estado.id !== cita?.estadoCita?.id
+  );
+
   const confirmarCancelacion = async (event) => {
     event.preventDefault();
     const motivo = motivoCancelacion.trim();
@@ -114,6 +153,29 @@ function PaginaDetalleCita() {
       setErrorCancelacion(errorSolicitud.message);
     } finally {
       setCancelando(false);
+    }
+  };
+
+  const confirmarCambioEstado = async (event) => {
+    event.preventDefault();
+    if (!estadoSeleccionado) {
+      setErrorEstado("Selecciona el nuevo estado de la cita.");
+      return;
+    }
+
+    setActualizandoEstado(true);
+    setErrorEstado("");
+    setMensajeEstado("");
+    try {
+      const citaActualizada = await cambiarEstadoCita(id, estadoSeleccionado, token);
+      setCita(citaActualizada);
+      setMensajeEstado("El estado de la cita se actualizó correctamente.");
+      setMostrarCambioEstado(false);
+      setEstadoSeleccionado("");
+    } catch (errorSolicitud) {
+      setErrorEstado(errorSolicitud.message);
+    } finally {
+      setActualizandoEstado(false);
     }
   };
 
@@ -164,6 +226,56 @@ function PaginaDetalleCita() {
             {cita.observaciones && <p>Observaciones: {cita.observaciones}</p>}
             {cita.motivoCancelacion && <p>Motivo de cancelación: {cita.motivoCancelacion}</p>}
           </Card>
+          {mensajeEstado && <p className="register-feedback mt-4" role="status">{mensajeEstado}</p>}
+          {puedeCambiarEstado && opcionesEstado.length > 0 && !mostrarCambioEstado && (
+            <Button
+              className="mt-6"
+              variant="outline"
+              onClick={() => {
+                setErrorEstado("");
+                setMostrarFormularioCancelacion(false);
+                setMostrarCambioEstado(true);
+              }}
+            >
+              Cambiar estado
+            </Button>
+          )}
+          {puedeCambiarEstado && mostrarCambioEstado && (
+            <Card className="mx-auto mt-5 w-full max-w-3xl gap-3 border border-[var(--line)] p-5">
+              <form className="grid gap-3" onSubmit={confirmarCambioEstado}>
+                <label htmlFor="appointment-status" className="font-semibold">
+                  Nuevo estado
+                </label>
+                <select
+                  id="appointment-status"
+                  required
+                  value={estadoSeleccionado}
+                  onChange={(event) => setEstadoSeleccionado(event.target.value)}
+                  aria-invalid={Boolean(errorEstado)}
+                  aria-describedby={errorEstado ? "appointment-status-error" : undefined}
+                >
+                  <option value="">Selecciona un estado</option>
+                  {opcionesEstado.map((estado) => (
+                    <option key={estado.id} value={estado.id}>{estado.nombre}</option>
+                  ))}
+                </select>
+                {errorEstado && <p id="appointment-status-error" className="register-field-error" role="alert">{errorEstado}</p>}
+                <div className="flex flex-wrap gap-3">
+                  <Button type="submit" disabled={actualizandoEstado || !estadoSeleccionado}>
+                    {actualizandoEstado ? "Actualizando…" : "Guardar estado"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={actualizandoEstado}
+                    onClick={() => setMostrarCambioEstado(false)}
+                  >
+                    Volver
+                  </Button>
+                </div>
+              </form>
+            </Card>
+          )}
           {mensajeCancelacion && <p className="register-feedback mt-4" role="status">{mensajeCancelacion}</p>}
           {puedeCancelar && !mostrarFormularioCancelacion && (
             <Button
@@ -171,6 +283,7 @@ function PaginaDetalleCita() {
               variant="outline"
               onClick={() => {
                 setErrorCancelacion("");
+                setMostrarCambioEstado(false);
                 setMostrarFormularioCancelacion(true);
               }}
             >
