@@ -12,6 +12,8 @@ import {
   TableRow,
 } from "../components/ui/table.jsx";
 import { obtenerCitas } from "../services/catalogosService.js";
+import { consultarApi } from "../services/api.js";
+import { obtenerTokenSesion } from "../lib/session.js";
 import {
   colorEstadoCita,
   mostrarFechaCita,
@@ -24,6 +26,7 @@ function PaginaCitas() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
+  const [esAdmin, setEsAdmin] = useState(false);
 
   useEffect(() => {
     let sigueActivo = true;
@@ -49,6 +52,20 @@ function PaginaCitas() {
     };
   }, [intento]);
 
+  useEffect(() => {
+    const token = obtenerTokenSesion();
+    if (!token) return undefined;
+    let sigueActivo = true;
+    consultarApi("/usuarios/perfil", token)
+      .then((usuario) => {
+        if (sigueActivo) setEsAdmin(usuario.rol?.nombre === "Administrador");
+      })
+      .catch(() => {
+        if (sigueActivo) setEsAdmin(false);
+      });
+    return () => { sigueActivo = false; };
+  }, []);
+
   return (
     <div className="services-page">
       <section className="services-page-intro" aria-labelledby="appointments-title">
@@ -58,6 +75,11 @@ function PaginaCitas() {
         <Button asChild className="mt-5">
           <Link to="/citas/calculo">Calcular costo y duración</Link>
         </Button>
+        {esAdmin && (
+          <Button asChild className="mt-5 ml-3" variant="outline">
+            <Link to="/agenda-diaria">Agenda diaria</Link>
+          </Button>
+        )}
       </section>
 
       {location.state?.mensajeExito && (

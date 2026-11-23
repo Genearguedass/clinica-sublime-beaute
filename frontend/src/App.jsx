@@ -20,6 +20,7 @@ import PaginaCitas from "./pages/PaginaCitas.jsx";
 import PaginaDetalleCita from "./pages/PaginaDetalleCita.jsx";
 import PaginaEditarCita from "./pages/PaginaEditarCita.jsx";
 import PaginaCalculoCita from "./pages/PaginaCalculoCita.jsx";
+import PaginaAgendaDiaria from "./pages/PaginaAgendaDiaria.jsx";
 import PaginaNoEncontrada from "./pages/PaginaNoEncontrada.jsx";
 import MainLayout from "./layouts/MainLayout.jsx";
 import { modulePages } from "./routes/pageRoutes.js";
@@ -47,6 +48,7 @@ function App() {
           <Route path="/restricciones/:id" element={<PaginaDetalleRestriccion />} />
           <Route path="/restricciones" element={<PaginaRestricciones />} />
           <Route path="/citas/calculo" element={<PaginaCalculoCita />} />
+          <Route path="/agenda-diaria" element={<PaginaAgendaDiaria />} />
           <Route path="/citas/:id/editar" element={<PaginaEditarCita />} />
           <Route path="/citas/:id" element={<PaginaDetalleCita />} />
           <Route path="/citas" element={<PaginaCitas />} />
