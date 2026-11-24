@@ -18,6 +18,7 @@ function PaginaDetalleEmpleado() {
   const location = useLocation();
   const [empleado, setEmpleado] = useState(null);
   const [esAdmin, setEsAdmin] = useState(false);
+  const [idEmpleadoActual, setIdEmpleadoActual] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [actualizandoEstado, setActualizandoEstado] = useState(false);
@@ -55,7 +56,10 @@ function PaginaDetalleEmpleado() {
 
     consultarApi("/usuarios/perfil", token)
       .then((usuario) => {
-        if (sigueActivo) setEsAdmin(usuario.rol?.nombre === "Administrador");
+        if (sigueActivo) {
+          setEsAdmin(usuario.rol?.nombre === "Administrador");
+          setIdEmpleadoActual(usuario.empleado?.id ?? null);
+        }
       })
       .catch(() => {
         if (sigueActivo) setEsAdmin(false);
@@ -164,7 +168,7 @@ function PaginaDetalleEmpleado() {
       <Button asChild className="mt-6" variant="outline">
         <Link to="/empleados">Volver a empleados</Link>
       </Button>
-      {empleado && !cargando && !error && (
+      {empleado && !cargando && !error && (esAdmin || idEmpleadoActual === Number(id)) && (
         <Button asChild className="ml-3 mt-6">
           <Link to={`/empleados/${id}/agenda`}>Consultar agenda</Link>
         </Button>
