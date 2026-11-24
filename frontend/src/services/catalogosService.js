@@ -45,6 +45,11 @@ export function actualizarServicioAdicional(id, datos, token) {
   return actualizarApi(`/servicios-adicionales/${id}`, datos, token);
 }
 
+// Activa o desactiva un servicio adicional.
+export function cambiarEstadoServicioAdicional(id, activo, token) {
+  return modificarApi(`/servicios-adicionales/${id}/estado`, { activo }, token);
+}
+
 // Obtiene los empleados registrados.
 export function obtenerEmpleados() {
   return consultarApi("/empleados");

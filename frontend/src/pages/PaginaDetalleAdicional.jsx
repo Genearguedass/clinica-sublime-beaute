@@ -4,7 +4,10 @@ import { Badge } from "../components/ui/badge.jsx";
 import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
 import { mostrarPrecio } from "../lib/servicioUtils.js";
-import { obtenerServicioAdicionalPorId } from "../services/catalogosService.js";
+import {
+  cambiarEstadoServicioAdicional,
+  obtenerServicioAdicionalPorId,
+} from "../services/catalogosService.js";
 import { consultarApi } from "../services/api.js";
 import { obtenerTokenSesion } from "../lib/session.js";
 
@@ -15,6 +18,9 @@ function PaginaDetalleAdicional() {
   const [esAdmin, setEsAdmin] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const [actualizandoEstado, setActualizandoEstado] = useState(false);
+  const [errorEstado, setErrorEstado] = useState("");
+  const [mensajeEstado, setMensajeEstado] = useState("");
 
   useEffect(() => {
     let sigueActivo = true;
@@ -56,6 +62,28 @@ function PaginaDetalleAdicional() {
     return () => { sigueActivo = false; };
   }, []);
 
+  const alternarEstado = async () => {
+    setActualizandoEstado(true);
+    setErrorEstado("");
+    setMensajeEstado("");
+
+    try {
+      const adicionalActualizado = await cambiarEstadoServicioAdicional(
+        id,
+        !adicional.activo,
+        obtenerTokenSesion()
+      );
+      setAdicional(adicionalActualizado);
+      setMensajeEstado(adicionalActualizado.activo
+        ? "Servicio adicional activado correctamente."
+        : "Servicio adicional desactivado correctamente.");
+    } catch (errorActualizacion) {
+      setErrorEstado(errorActualizacion.message);
+    } finally {
+      setActualizandoEstado(false);
+    }
+  };
+
   return (
     <div className="services-page">
       <section className="services-page-intro" aria-labelledby="addon-detail-title">
@@ -73,6 +101,8 @@ function PaginaDetalleAdicional() {
       ) : adicional ? (
         <>
         {location.state?.mensajeExito && <p className="register-feedback mb-4" role="status">{location.state.mensajeExito}</p>}
+        {mensajeEstado && <p className="register-feedback mb-4" role="status">{mensajeEstado}</p>}
+        {errorEstado && <p className="register-field-error mb-4" role="alert">{errorEstado}</p>}
         <Card className="service-detail-card mx-auto w-full max-w-3xl flex-none gap-0 py-0 ring-0">
           <div className="service-detail-content">
             <Badge
@@ -92,9 +122,21 @@ function PaginaDetalleAdicional() {
           </div>
         </Card>
         {esAdmin && (
-          <Button asChild className="mt-6">
-            <Link to={`/adicionales/${id}/editar`}>Editar servicio adicional</Link>
-          </Button>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button asChild>
+              <Link to={`/adicionales/${id}/editar`}>Editar servicio adicional</Link>
+            </Button>
+            <Button
+              type="button"
+              variant={adicional.activo ? "destructive" : "outline"}
+              disabled={actualizandoEstado}
+              onClick={alternarEstado}
+            >
+              {actualizandoEstado
+                ? "Actualizando…"
+                : adicional.activo ? "Desactivar adicional" : "Activar adicional"}
+            </Button>
+          </div>
         )}
         </>
       ) : (
