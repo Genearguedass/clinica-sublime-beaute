@@ -8,7 +8,7 @@ import {
   mostrarPrecio,
   obtenerImagenServicio,
 } from "../lib/servicioUtils.js";
-import { obtenerServicioPorId } from "../services/catalogosService.js";
+import { cambiarEstadoServicio, obtenerServicioPorId } from "../services/catalogosService.js";
 import { consultarApi } from "../services/api.js";
 import { obtenerTokenSesion } from "../lib/session.js";
 
@@ -19,6 +19,9 @@ function PaginaDetalleServicio() {
   const [servicio, setServicio] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const [actualizandoEstado, setActualizandoEstado] = useState(false);
+  const [errorEstado, setErrorEstado] = useState("");
+  const [mensajeEstado, setMensajeEstado] = useState("");
 
   useEffect(() => {
     let sigueActivo = true;
@@ -60,6 +63,25 @@ function PaginaDetalleServicio() {
     return () => { sigueActivo = false; };
   }, []);
 
+  const alternarEstado = async () => {
+    const token = obtenerTokenSesion();
+    setActualizandoEstado(true);
+    setErrorEstado("");
+    setMensajeEstado("");
+
+    try {
+      const servicioActualizado = await cambiarEstadoServicio(id, !servicio.activo, token);
+      setServicio(servicioActualizado);
+      setMensajeEstado(servicioActualizado.activo
+        ? "Servicio activado correctamente."
+        : "Servicio desactivado correctamente.");
+    } catch (errorActualizacion) {
+      setErrorEstado(errorActualizacion.message);
+    } finally {
+      setActualizandoEstado(false);
+    }
+  };
+
   return (
     <div className="services-page">
       <section className="services-page-intro" aria-labelledby="service-detail-title">
@@ -77,6 +99,8 @@ function PaginaDetalleServicio() {
       ) : servicio ? (
         <>
         {location.state?.mensajeExito && <p className="register-feedback mb-4" role="status">{location.state.mensajeExito}</p>}
+        {mensajeEstado && <p className="register-feedback mb-4" role="status">{mensajeEstado}</p>}
+        {errorEstado && <p className="register-field-error mb-4" role="alert">{errorEstado}</p>}
         <Card className="service-detail-card mx-auto w-full max-w-3xl flex-none gap-0 py-0 ring-0">
           <img
             className="service-detail-image"
@@ -108,9 +132,21 @@ function PaginaDetalleServicio() {
           </div>
         </Card>
         {esAdmin && (
-          <Button asChild className="mt-6">
-            <Link to={`/servicios/${id}/editar`}>Editar servicio</Link>
-          </Button>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button asChild>
+              <Link to={`/servicios/${id}/editar`}>Editar servicio</Link>
+            </Button>
+            <Button
+              type="button"
+              variant={servicio.activo ? "destructive" : "outline"}
+              disabled={actualizandoEstado}
+              onClick={alternarEstado}
+            >
+              {actualizandoEstado
+                ? "Actualizando…"
+                : servicio.activo ? "Desactivar servicio" : "Activar servicio"}
+            </Button>
+          </div>
         )}
         </>
       ) : (

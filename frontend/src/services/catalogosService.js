@@ -20,6 +20,11 @@ export function actualizarServicio(id, datos, token) {
   return actualizarApi(`/servicios/${id}`, datos, token);
 }
 
+// Activa o desactiva un servicio.
+export function cambiarEstadoServicio(id, activo, token) {
+  return modificarApi(`/servicios/${id}/estado`, { activo }, token);
+}
+
 // Obtiene los servicios adicionales registrados.
 export function obtenerServiciosAdicionales() {
   return consultarApi("/servicios-adicionales");
