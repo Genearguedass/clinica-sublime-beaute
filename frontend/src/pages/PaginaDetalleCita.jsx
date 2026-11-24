@@ -4,6 +4,16 @@ import { Badge } from "../components/ui/badge.jsx";
 import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
 import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../components/ui/dialog.jsx";
+import {
   colorEstadoCita,
   mostrarDuracionCita,
   mostrarFechaCita,
@@ -284,22 +294,31 @@ function PaginaDetalleCita() {
             </Card>
           )}
           {mensajeCancelacion && <p className="register-feedback mt-4" role="status">{mensajeCancelacion}</p>}
-          {puedeCancelar && !mostrarFormularioCancelacion && (
-            <Button
-              className="mt-6"
-              variant="outline"
-              onClick={() => {
-                setErrorCancelacion("");
-                setMostrarCambioEstado(false);
-                setMostrarFormularioCancelacion(true);
-              }}
+          {puedeCancelar && (
+            <Dialog
+              open={mostrarFormularioCancelacion}
+              onOpenChange={setMostrarFormularioCancelacion}
             >
-              Cancelar cita
-            </Button>
-          )}
-          {puedeCancelar && mostrarFormularioCancelacion && (
-            <Card className="mx-auto mt-5 w-full max-w-3xl gap-3 border border-[var(--line)] p-5">
-              <form className="grid gap-3" onSubmit={confirmarCancelacion}>
+              <DialogTrigger asChild>
+                <Button
+                  className="mt-6"
+                  variant="outline"
+                  onClick={() => {
+                    setErrorCancelacion("");
+                    setMostrarCambioEstado(false);
+                  }}
+                >
+                  Cancelar cita
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Cancelar cita</DialogTitle>
+                  <DialogDescription>
+                    Indica el motivo para registrar la cancelación.
+                  </DialogDescription>
+                </DialogHeader>
+                <form className="grid gap-3" onSubmit={confirmarCancelacion}>
                 <label htmlFor="cancellation-reason" className="font-semibold">
                   Motivo de cancelación
                 </label>
@@ -317,21 +336,19 @@ function PaginaDetalleCita() {
                 />
                 <p className="text-sm text-[var(--muted)]">Escribe entre 5 y 255 caracteres.</p>
                 {errorCancelacion && <p id="cancellation-error" className="register-field-error" role="alert">{errorCancelacion}</p>}
-                <div className="flex flex-wrap gap-3">
+                <DialogFooter>
                   <Button type="submit" disabled={cancelando || motivoCancelacion.trim().length < 5}>
                     {cancelando ? "Cancelando…" : "Confirmar cancelación"}
                   </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={cancelando}
-                    onClick={() => setMostrarFormularioCancelacion(false)}
-                  >
-                    Volver
-                  </Button>
-                </div>
-              </form>
-            </Card>
+                  <DialogClose asChild>
+                    <Button type="button" variant="outline" disabled={cancelando}>
+                      Volver
+                    </Button>
+                  </DialogClose>
+                </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
           )}
         </>
       ) : (
