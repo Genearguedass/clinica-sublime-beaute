@@ -122,9 +122,16 @@ function PaginaServiciosAdicionales() {
                     <strong>{mostrarPrecio(adicional.precio)}</strong>
                   </p>
                 </div>
-                <Button asChild className="mt-4" variant="outline">
-                  <Link to={`/adicionales/${adicional.id}`}>Ver detalle</Link>
-                </Button>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Button asChild variant="outline">
+                    <Link to={`/adicionales/${adicional.id}`}>Ver detalle</Link>
+                  </Button>
+                  {rol === "Administrador" && (
+                    <Button asChild>
+                      <Link to={`/adicionales/${adicional.id}/editar`}>Editar</Link>
+                    </Button>
+                  )}
+                </div>
               </div>
             </article>
           ))}
