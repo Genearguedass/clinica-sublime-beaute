@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";
 import { Button } from "../components/ui/button.jsx";
@@ -12,7 +12,24 @@ function PaginaEmpleados() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
+  const [orden, setOrden] = useState("nombre-asc");
   const rol = useRolUsuario();
+  const empleadosOrdenados = useMemo(() => {
+    const obtenerNombreCompleto = (empleado) => [
+      empleado.usuario?.nombre,
+      empleado.usuario?.primerApellido,
+      empleado.usuario?.segundoApellido,
+    ].filter(Boolean).join(" ");
+    return [...empleados].sort((a, b) => {
+      const nombreA = obtenerNombreCompleto(a);
+      const nombreB = obtenerNombreCompleto(b);
+      if (orden === "nombre-desc") return nombreB.localeCompare(nombreA, "es");
+      if (orden === "especialidad") {
+        return (a.especialidad?.nombre || "").localeCompare(b.especialidad?.nombre || "", "es");
+      }
+      return nombreA.localeCompare(nombreB, "es");
+    });
+  }, [empleados, orden]);
 
   useEffect(() => {
     let sigueActivo = true;
@@ -63,6 +80,22 @@ function PaginaEmpleados() {
         </p>
       )}
 
+      {!cargando && !error && empleados.length > 0 && (
+        <div className="mb-5 flex items-center gap-3">
+          <label htmlFor="employees-sort" className="text-sm font-medium text-[var(--coffee)]">Ordenar por</label>
+          <select
+            id="employees-sort"
+            className="rounded-md border border-[var(--line)] bg-white px-3 py-2 text-sm"
+            value={orden}
+            onChange={(event) => setOrden(event.target.value)}
+          >
+            <option value="nombre-asc">Nombre: A a Z</option>
+            <option value="nombre-desc">Nombre: Z a A</option>
+            <option value="especialidad">Especialidad: A a Z</option>
+          </select>
+        </div>
+      )}
+
       {cargando ? (
         <p className="services-message" role="status">Cargando empleados…</p>
       ) : error ? (
@@ -76,7 +109,7 @@ function PaginaEmpleados() {
         <p className="services-message">No hay empleados registrados por el momento.</p>
       ) : (
         <section className="employees-grid" aria-label="Personal de la clínica">
-          {empleados.map((empleado) => {
+          {empleadosOrdenados.map((empleado) => {
             const usuario = empleado.usuario || {};
             const nombre = [
               usuario.nombre,
