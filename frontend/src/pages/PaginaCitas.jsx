@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";
 import { Button } from "../components/ui/button.jsx";
@@ -32,6 +32,13 @@ function PaginaCitas() {
   const [intento, setIntento] = useState(0);
   const [esAdmin, setEsAdmin] = useState(false);
   const [puedeCrear, setPuedeCrear] = useState(false);
+  const [orden, setOrden] = useState("fecha-desc");
+  const citasOrdenadas = useMemo(() => [...citas].sort((a, b) => {
+    if (orden === "fecha-asc") return a.fecha.localeCompare(b.fecha) || a.horaInicio.localeCompare(b.horaInicio);
+    if (orden === "cliente") return obtenerNombreUsuario(a.cliente).localeCompare(obtenerNombreUsuario(b.cliente), "es");
+    if (orden === "estado") return (a.estadoCita?.nombre || "").localeCompare(b.estadoCita?.nombre || "", "es");
+    return b.fecha.localeCompare(a.fecha) || a.horaInicio.localeCompare(b.horaInicio);
+  }), [citas, orden]);
 
   useEffect(() => {
     let sigueActivo = true;
@@ -100,6 +107,23 @@ function PaginaCitas() {
         </p>
       )}
 
+      {!cargando && !error && citas.length > 0 && (
+        <div className="mb-5 flex items-center gap-3">
+          <label htmlFor="appointments-sort" className="text-sm font-medium text-[var(--coffee)]">Ordenar por</label>
+          <select
+            id="appointments-sort"
+            className="rounded-md border border-[var(--line)] bg-white px-3 py-2 text-sm"
+            value={orden}
+            onChange={(event) => setOrden(event.target.value)}
+          >
+            <option value="fecha-desc">Fecha: más recientes</option>
+            <option value="fecha-asc">Fecha: más antiguas</option>
+            <option value="cliente">Cliente: A a Z</option>
+            <option value="estado">Estado: A a Z</option>
+          </select>
+        </div>
+      )}
+
       {cargando ? (
         <p className="services-message" role="status">Cargando citas…</p>
       ) : error ? (
@@ -127,7 +151,7 @@ function PaginaCitas() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {citas.map((cita) => (
+              {citasOrdenadas.map((cita) => (
                 <TableRow key={cita.id}>
                   <TableCell>{mostrarFechaCita(cita.fecha)}</TableCell>
                   <TableCell>{cita.horaInicio} – {cita.horaFin}</TableCell>
