@@ -154,9 +154,16 @@ function PaginaEmpleados() {
                     <p>No tiene servicios asignados.</p>
                   )}
                 </div>
-                <Button asChild className="mt-4" variant="outline">
-                  <Link to={`/empleados/${empleado.id}`}>Ver detalle</Link>
-                </Button>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Button asChild variant="outline">
+                    <Link to={`/empleados/${empleado.id}`}>Ver detalle</Link>
+                  </Button>
+                  {rol === "Administrador" && (
+                    <Button asChild>
+                      <Link to={`/empleados/${empleado.id}/editar`}>Editar</Link>
+                    </Button>
+                  )}
+                </div>
               </Card>
             );
           })}
