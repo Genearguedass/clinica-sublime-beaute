@@ -31,6 +31,8 @@ function PaginaCitas() {
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
   const [esAdmin, setEsAdmin] = useState(false);
+  const [esEmpleado, setEsEmpleado] = useState(false);
+  const [idUsuarioActual, setIdUsuarioActual] = useState(null);
   const [puedeCrear, setPuedeCrear] = useState(false);
   const [orden, setOrden] = useState("fecha-desc");
   const citasOrdenadas = useMemo(() => [...citas].sort((a, b) => {
@@ -67,6 +69,8 @@ function PaginaCitas() {
         if (sigueActivo) {
           setCitas(datos);
           setEsAdmin(usuario.rol?.nombre === "Administrador");
+          setEsEmpleado(usuario.rol?.nombre === "Empleado");
+          setIdUsuarioActual(usuario.id);
           setPuedeCrear(["Administrador", "Empleado"].includes(usuario.rol?.nombre));
         }
       } catch (errorConsulta) {
@@ -147,7 +151,7 @@ function PaginaCitas() {
                 <TableHead>Empleado</TableHead>
                 <TableHead>Cliente</TableHead>
                 <TableHead>Estado</TableHead>
-                <TableHead>Detalle</TableHead>
+                <TableHead>Acciones</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -169,9 +173,16 @@ function PaginaCitas() {
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <Button asChild size="sm" variant="outline">
-                      <Link to={`/citas/${cita.id}`}>Ver</Link>
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                      <Button asChild size="sm" variant="outline">
+                        <Link to={`/citas/${cita.id}`}>Ver</Link>
+                      </Button>
+                      {cita.estadoCita?.permiteEdicion && (esAdmin || (esEmpleado && Number(idUsuarioActual) === Number(cita.empleado?.usuario?.id))) && (
+                        <Button asChild size="sm">
+                          <Link to={`/citas/${cita.id}/editar`}>Editar</Link>
+                        </Button>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
