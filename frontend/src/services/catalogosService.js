@@ -120,6 +120,16 @@ export function obtenerCitas() {
   return consultarApi("/citas");
 }
 
+// Obtiene únicamente las citas del cliente seleccionado.
+export function obtenerCitasPorCliente(clienteId) {
+  return consultarApi(`/citas/cliente/${clienteId}`);
+}
+
+// Obtiene únicamente las citas asignadas al empleado seleccionado.
+export function obtenerCitasPorEmpleado(empleadoId) {
+  return consultarApi(`/citas/empleado/${empleadoId}`);
+}
+
 // Registra una cita con los costos y la duración calculados en el frontend.
 export function crearCita(datos) {
   return enviarApi("/citas", datos);

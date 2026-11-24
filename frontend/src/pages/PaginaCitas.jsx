@@ -11,7 +11,11 @@ import {
   TableHeader,
   TableRow,
 } from "../components/ui/table.jsx";
-import { obtenerCitas } from "../services/catalogosService.js";
+import {
+  obtenerCitas,
+  obtenerCitasPorCliente,
+  obtenerCitasPorEmpleado,
+} from "../services/catalogosService.js";
 import { consultarApi } from "../services/api.js";
 import { obtenerTokenSesion } from "../lib/session.js";
 import {
@@ -27,6 +31,7 @@ function PaginaCitas() {
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
   const [esAdmin, setEsAdmin] = useState(false);
+  const [puedeCrear, setPuedeCrear] = useState(false);
 
   useEffect(() => {
     let sigueActivo = true;
@@ -36,8 +41,27 @@ function PaginaCitas() {
       setError("");
 
       try {
-        const datos = await obtenerCitas();
-        if (sigueActivo) setCitas(datos);
+        const token = obtenerTokenSesion();
+        if (!token) throw new Error("Inicia sesión para consultar tus citas.");
+
+        const usuario = await consultarApi("/usuarios/perfil", token);
+        let datos;
+        if (usuario.rol?.nombre === "Administrador") {
+          datos = await obtenerCitas();
+        } else if (usuario.rol?.nombre === "Empleado") {
+          if (!usuario.empleado?.id) throw new Error("La cuenta no está asociada a un empleado.");
+          datos = await obtenerCitasPorEmpleado(usuario.empleado.id);
+        } else if (usuario.rol?.nombre === "Cliente") {
+          datos = await obtenerCitasPorCliente(usuario.id);
+        } else {
+          throw new Error("El rol de la cuenta no puede consultar citas.");
+        }
+
+        if (sigueActivo) {
+          setCitas(datos);
+          setEsAdmin(usuario.rol?.nombre === "Administrador");
+          setPuedeCrear(["Administrador", "Empleado"].includes(usuario.rol?.nombre));
+        }
       } catch (errorConsulta) {
         if (sigueActivo) setError(errorConsulta.message);
       } finally {
@@ -52,29 +76,17 @@ function PaginaCitas() {
     };
   }, [intento]);
 
-  useEffect(() => {
-    const token = obtenerTokenSesion();
-    if (!token) return undefined;
-    let sigueActivo = true;
-    consultarApi("/usuarios/perfil", token)
-      .then((usuario) => {
-        if (sigueActivo) setEsAdmin(usuario.rol?.nombre === "Administrador");
-      })
-      .catch(() => {
-        if (sigueActivo) setEsAdmin(false);
-      });
-    return () => { sigueActivo = false; };
-  }, []);
-
   return (
     <div className="services-page">
       <section className="services-page-intro" aria-labelledby="appointments-title">
         <p className="eyebrow">SUBLIME BEAUTÉ · AGENDA</p>
         <h1 id="appointments-title">Citas</h1>
         <p>Consulta las citas registradas y su estado actual.</p>
-        <Button asChild className="mt-5">
-          <Link to="/citas/calculo">Calcular costo y duración</Link>
-        </Button>
+        {puedeCrear && (
+          <Button asChild className="mt-5">
+            <Link to="/citas/calculo">Calcular costo y duración</Link>
+          </Button>
+        )}
         {esAdmin && (
           <Button asChild className="mt-5 ml-3" variant="outline">
             <Link to="/agenda-diaria">Agenda diaria</Link>
