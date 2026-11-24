@@ -3,7 +3,7 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";
 import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
-import { obtenerEmpleadoPorId } from "../services/catalogosService.js";
+import { cambiarEstadoEmpleado, obtenerEmpleadoPorId } from "../services/catalogosService.js";
 import { consultarApi } from "../services/api.js";
 import { obtenerTokenSesion } from "../lib/session.js";
 
@@ -20,6 +20,9 @@ function PaginaDetalleEmpleado() {
   const [esAdmin, setEsAdmin] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const [actualizandoEstado, setActualizandoEstado] = useState(false);
+  const [errorEstado, setErrorEstado] = useState("");
+  const [mensajeEstado, setMensajeEstado] = useState("");
 
   useEffect(() => {
     let sigueActivo = true;
@@ -61,6 +64,28 @@ function PaginaDetalleEmpleado() {
     return () => { sigueActivo = false; };
   }, []);
 
+  const alternarEstado = async () => {
+    setActualizandoEstado(true);
+    setErrorEstado("");
+    setMensajeEstado("");
+
+    try {
+      const empleadoActualizado = await cambiarEstadoEmpleado(
+        id,
+        !empleado.activo,
+        obtenerTokenSesion()
+      );
+      setEmpleado(empleadoActualizado);
+      setMensajeEstado(empleadoActualizado.activo
+        ? "Empleado activado correctamente."
+        : "Empleado desactivado correctamente.");
+    } catch (errorActualizacion) {
+      setErrorEstado(errorActualizacion.message);
+    } finally {
+      setActualizandoEstado(false);
+    }
+  };
+
   const nombre = obtenerNombre(empleado?.usuario) || "Nombre no disponible";
 
   return (
@@ -80,6 +105,8 @@ function PaginaDetalleEmpleado() {
       ) : empleado ? (
         <>
         {location.state?.mensajeExito && <p className="register-feedback mb-4" role="status">{location.state.mensajeExito}</p>}
+        {mensajeEstado && <p className="register-feedback mb-4" role="status">{mensajeEstado}</p>}
+        {errorEstado && <p className="register-field-error mb-4" role="alert">{errorEstado}</p>}
         <Card className="employee-card mx-auto w-full max-w-3xl gap-0 py-0 ring-0">
           <div className="employee-card-heading">
             <span className="employee-avatar" aria-hidden="true">
@@ -113,9 +140,21 @@ function PaginaDetalleEmpleado() {
           </div>
         </Card>
         {esAdmin && (
-          <Button asChild className="mt-6">
-            <Link to={`/empleados/${id}/editar`}>Editar empleado</Link>
-          </Button>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button asChild>
+              <Link to={`/empleados/${id}/editar`}>Editar empleado</Link>
+            </Button>
+            <Button
+              type="button"
+              variant={empleado.activo ? "destructive" : "outline"}
+              disabled={actualizandoEstado}
+              onClick={alternarEstado}
+            >
+              {actualizandoEstado
+                ? "Actualizando…"
+                : empleado.activo ? "Desactivar empleado" : "Activar empleado"}
+            </Button>
+          </div>
         )}
         </>
       ) : (

@@ -75,6 +75,11 @@ export function actualizarEmpleado(id, datos, token) {
   return actualizarApi(`/empleados/${id}`, datos, token);
 }
 
+// Activa o desactiva un empleado.
+export function cambiarEstadoEmpleado(id, activo, token) {
+  return modificarApi(`/empleados/${id}/estado`, { activo }, token);
+}
+
 // Consulta la agenda del empleado para una fecha específica.
 export function obtenerAgendaEmpleado(id, fecha) {
   return consultarApi(`/empleados/${id}/agenda?fecha=${encodeURIComponent(fecha)}`);
