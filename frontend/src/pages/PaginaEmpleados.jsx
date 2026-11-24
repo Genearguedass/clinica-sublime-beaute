@@ -4,6 +4,7 @@ import { Badge } from "../components/ui/badge.jsx";
 import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
 import { obtenerEmpleados } from "../services/catalogosService.js";
+import { useRolUsuario } from "../hooks/useRolUsuario.js";
 
 function PaginaEmpleados() {
   const location = useLocation();
@@ -11,6 +12,7 @@ function PaginaEmpleados() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
+  const rol = useRolUsuario();
 
   useEffect(() => {
     let sigueActivo = true;
@@ -48,9 +50,11 @@ function PaginaEmpleados() {
         <p className="eyebrow">SUBLIME BEAUTÉ · EQUIPO</p>
         <h1 id="employees-title">Empleados</h1>
         <p>Consulta el personal y los servicios que tiene asignados.</p>
-        <Button asChild className="mt-5">
-          <Link to="/empleados/nuevo">Crear empleado</Link>
-        </Button>
+        {rol === "Administrador" && (
+          <Button asChild className="mt-5">
+            <Link to="/empleados/nuevo">Crear empleado</Link>
+          </Button>
+        )}
       </section>
 
       {location.state?.mensajeExito && (
