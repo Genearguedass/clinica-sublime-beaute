@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Badge } from "../components/ui/badge.jsx";
 import {
   Table,
@@ -16,6 +16,13 @@ function PaginaHorarios() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
+  const [orden, setOrden] = useState("dia-asc");
+  const horariosOrdenados = useMemo(() => [...horarios].sort((a, b) => {
+    if (orden === "dia-desc") return Number(b.diaSemana?.numeroOrden || 0) - Number(a.diaSemana?.numeroOrden || 0);
+    if (orden === "hora-asc") return a.horaInicio.localeCompare(b.horaInicio);
+    if (orden === "hora-desc") return b.horaInicio.localeCompare(a.horaInicio);
+    return Number(a.diaSemana?.numeroOrden || 0) - Number(b.diaSemana?.numeroOrden || 0);
+  }), [horarios, orden]);
 
   useEffect(() => {
     let sigueActivo = true;
@@ -55,6 +62,23 @@ function PaginaHorarios() {
         <p>Consulta los días y las horas de atención de la clínica.</p>
       </section>
 
+      {!cargando && !error && horarios.length > 0 && (
+        <div className="mb-5 flex items-center gap-3">
+          <label htmlFor="schedules-sort" className="text-sm font-medium text-[var(--coffee)]">Ordenar por</label>
+          <select
+            id="schedules-sort"
+            className="rounded-md border border-[var(--line)] bg-white px-3 py-2 text-sm"
+            value={orden}
+            onChange={(event) => setOrden(event.target.value)}
+          >
+            <option value="dia-asc">Día: lunes a domingo</option>
+            <option value="dia-desc">Día: domingo a lunes</option>
+            <option value="hora-asc">Hora: más temprano</option>
+            <option value="hora-desc">Hora: más tarde</option>
+          </select>
+        </div>
+      )}
+
       {cargando ? (
         <p className="services-message" role="status">Cargando horarios…</p>
       ) : error ? (
@@ -79,7 +103,7 @@ function PaginaHorarios() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {horarios.map((horario) => (
+              {horariosOrdenados.map((horario) => (
                 <TableRow key={horario.id}>
                   <TableCell className="font-medium">
                     {horario.diaSemana?.nombre || "Día no disponible"}
