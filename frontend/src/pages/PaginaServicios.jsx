@@ -142,13 +142,16 @@ function PaginaServicios() {
                     <strong>{mostrarDuracion(servicio.duracionMinutos)}</strong>
                   </p>
                 </div>
-                <Button
-                  className="mt-4 cursor-pointer"
-                  variant="outline"
-                  asChild
-                >
-                  <Link to={`/servicios/${servicio.id}`}>Ver detalle</Link>
-                </Button>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Button className="cursor-pointer" variant="outline" asChild>
+                    <Link to={`/servicios/${servicio.id}`}>Ver detalle</Link>
+                  </Button>
+                  {rol === "Administrador" && (
+                    <Button asChild>
+                      <Link to={`/servicios/${servicio.id}/editar`}>Editar</Link>
+                    </Button>
+                  )}
+                </div>
               </div>
             </Card>
           ))}
