@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Button } from "../components/ui/button.jsx";
 import { mostrarPrecio } from "../lib/servicioUtils.js";
 import { obtenerServiciosAdicionales } from "../services/catalogosService.js";
+import { useRolUsuario } from "../hooks/useRolUsuario.js";
 
 function PaginaServiciosAdicionales() {
   const location = useLocation();
@@ -10,6 +11,7 @@ function PaginaServiciosAdicionales() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
+  const rol = useRolUsuario();
 
   useEffect(() => {
     let sigueActivo = true;
@@ -47,9 +49,11 @@ function PaginaServiciosAdicionales() {
         <p className="eyebrow">SUBLIME BEAUTÉ · SERVICIOS</p>
         <h1 id="addons-title">Servicios adicionales</h1>
         <p>Opciones que puedes agregar a tu cita.</p>
-        <Button asChild className="mt-5">
-          <Link to="/adicionales/nuevo">Crear servicio adicional</Link>
-        </Button>
+        {rol === "Administrador" && (
+          <Button asChild className="mt-5">
+            <Link to="/adicionales/nuevo">Crear servicio adicional</Link>
+          </Button>
+        )}
       </section>
 
       {location.state?.mensajeExito && (
