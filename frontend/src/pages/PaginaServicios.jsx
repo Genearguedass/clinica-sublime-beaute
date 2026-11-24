@@ -9,6 +9,7 @@ import {
   obtenerImagenServicio,
 } from "../lib/servicioUtils.js";
 import { obtenerServicios } from "../services/catalogosService.js";
+import { useRolUsuario } from "../hooks/useRolUsuario.js";
 
 function PaginaServicios() {
   const location = useLocation();
@@ -16,6 +17,7 @@ function PaginaServicios() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
+  const rol = useRolUsuario();
 
   useEffect(() => {
     let sigueActivo = true;
@@ -53,9 +55,11 @@ function PaginaServicios() {
         <p className="eyebrow">SUBLIME BEAUTÉ · SERVICIOS</p>
         <h1 id="services-page-title">Tratamientos para tu bienestar</h1>
         <p>Conoce las áreas de atención estética de nuestra clínica.</p>
-        <Button asChild className="mt-5">
-          <Link to="/servicios/nuevo">Crear servicio</Link>
-        </Button>
+        {rol === "Administrador" && (
+          <Button asChild className="mt-5">
+            <Link to="/servicios/nuevo">Crear servicio</Link>
+          </Button>
+        )}
       </section>
 
       {location.state?.mensajeExito && (
