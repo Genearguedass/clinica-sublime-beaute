@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";
 import { Card } from "../components/ui/card.jsx";
@@ -17,7 +17,18 @@ function PaginaServicios() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
+  const [orden, setOrden] = useState("nombre-asc");
   const rol = useRolUsuario();
+  const serviciosOrdenados = useMemo(() => {
+    const copia = [...servicios];
+    copia.sort((a, b) => {
+      if (orden === "nombre-desc") return b.nombre.localeCompare(a.nombre, "es");
+      if (orden === "precio-asc") return Number(a.precioBase) - Number(b.precioBase);
+      if (orden === "precio-desc") return Number(b.precioBase) - Number(a.precioBase);
+      return a.nombre.localeCompare(b.nombre, "es");
+    });
+    return copia;
+  }, [orden, servicios]);
 
   useEffect(() => {
     let sigueActivo = true;
@@ -68,6 +79,23 @@ function PaginaServicios() {
         </p>
       )}
 
+      {!cargando && !error && servicios.length > 0 && (
+        <div className="mb-5 flex items-center gap-3">
+          <label htmlFor="services-sort" className="text-sm font-medium text-[var(--coffee)]">Ordenar por</label>
+          <select
+            id="services-sort"
+            className="rounded-md border border-[var(--line)] bg-white px-3 py-2 text-sm"
+            value={orden}
+            onChange={(event) => setOrden(event.target.value)}
+          >
+            <option value="nombre-asc">Nombre: A a Z</option>
+            <option value="nombre-desc">Nombre: Z a A</option>
+            <option value="precio-asc">Precio: menor a mayor</option>
+            <option value="precio-desc">Precio: mayor a menor</option>
+          </select>
+        </div>
+      )}
+
       {cargando ? (
         <p className="services-message" role="status">Cargando servicios…</p>
       ) : error ? (
@@ -81,7 +109,7 @@ function PaginaServicios() {
         <p className="services-message">No hay servicios registrados por el momento.</p>
       ) : (
         <section className="services-catalog" aria-label="Servicios de la clínica">
-          {servicios.map((servicio, indice) => (
+          {serviciosOrdenados.map((servicio, indice) => (
             <Card
               className="service-detail-card gap-0 py-0 ring-0"
               role="article"
