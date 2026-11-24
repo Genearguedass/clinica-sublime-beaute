@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../components/ui/button.jsx";
 import {
@@ -12,6 +12,14 @@ function PaginaRestricciones() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
+  const [orden, setOrden] = useState("fecha-desc");
+  const restriccionesOrdenadas = useMemo(() => [...restricciones].sort((a, b) => {
+    const fechaA = a.fecha || "";
+    const fechaB = b.fecha || "";
+    if (orden === "fecha-asc") return fechaA.localeCompare(fechaB) || (a.horaInicio || "").localeCompare(b.horaInicio || "");
+    if (orden === "tipo") return (a.tipoRestriccion?.nombre || "").localeCompare(b.tipoRestriccion?.nombre || "", "es");
+    return fechaB.localeCompare(fechaA) || (a.horaInicio || "").localeCompare(b.horaInicio || "");
+  }), [orden, restricciones]);
 
   useEffect(() => {
     let sigueActivo = true;
@@ -51,6 +59,22 @@ function PaginaRestricciones() {
         <p>Consulta los cierres y bloqueos registrados para la clínica.</p>
       </section>
 
+      {!cargando && !error && restricciones.length > 0 && (
+        <div className="mb-5 flex items-center gap-3">
+          <label htmlFor="restrictions-sort" className="text-sm font-medium text-[var(--coffee)]">Ordenar por</label>
+          <select
+            id="restrictions-sort"
+            className="rounded-md border border-[var(--line)] bg-white px-3 py-2 text-sm"
+            value={orden}
+            onChange={(event) => setOrden(event.target.value)}
+          >
+            <option value="fecha-desc">Fecha: más recientes</option>
+            <option value="fecha-asc">Fecha: más antiguas</option>
+            <option value="tipo">Tipo: A a Z</option>
+          </select>
+        </div>
+      )}
+
       {cargando ? (
         <p className="services-message" role="status">Cargando restricciones…</p>
       ) : error ? (
@@ -64,7 +88,7 @@ function PaginaRestricciones() {
         <p className="services-message">No hay restricciones registradas por el momento.</p>
       ) : (
         <section className="services-catalog" aria-label="Restricciones registradas">
-          {restricciones.map((restriccion, indice) => (
+          {restriccionesOrdenadas.map((restriccion, indice) => (
             <article className="service-detail-card" key={restriccion.id}>
               <div className="service-detail-content">
                 <span className="service-detail-number">
