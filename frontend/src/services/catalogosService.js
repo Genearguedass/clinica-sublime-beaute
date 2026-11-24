@@ -60,6 +60,11 @@ export function crearEmpleado(datos) {
   return enviarApi("/empleados", datos);
 }
 
+// Actualiza los datos y reemplaza la asignación de servicios del empleado.
+export function actualizarEmpleado(id, datos, token) {
+  return actualizarApi(`/empleados/${id}`, datos, token);
+}
+
 // Consulta la agenda del empleado para una fecha específica.
 export function obtenerAgendaEmpleado(id, fecha) {
   return consultarApi(`/empleados/${id}/agenda?fecha=${encodeURIComponent(fecha)}`);

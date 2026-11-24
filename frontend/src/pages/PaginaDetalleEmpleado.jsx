@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";
 import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
 import { obtenerEmpleadoPorId } from "../services/catalogosService.js";
+import { consultarApi } from "../services/api.js";
+import { obtenerTokenSesion } from "../lib/session.js";
 
 function obtenerNombre(usuario = {}) {
   return [usuario.nombre, usuario.primerApellido, usuario.segundoApellido]
@@ -13,7 +15,9 @@ function obtenerNombre(usuario = {}) {
 
 function PaginaDetalleEmpleado() {
   const { id } = useParams();
+  const location = useLocation();
   const [empleado, setEmpleado] = useState(null);
+  const [esAdmin, setEsAdmin] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
@@ -41,6 +45,22 @@ function PaginaDetalleEmpleado() {
     };
   }, [id]);
 
+  useEffect(() => {
+    let sigueActivo = true;
+    const token = obtenerTokenSesion();
+    if (!token) return undefined;
+
+    consultarApi("/usuarios/perfil", token)
+      .then((usuario) => {
+        if (sigueActivo) setEsAdmin(usuario.rol?.nombre === "Administrador");
+      })
+      .catch(() => {
+        if (sigueActivo) setEsAdmin(false);
+      });
+
+    return () => { sigueActivo = false; };
+  }, []);
+
   const nombre = obtenerNombre(empleado?.usuario) || "Nombre no disponible";
 
   return (
@@ -58,6 +78,8 @@ function PaginaDetalleEmpleado() {
           <p>No se pudo cargar el empleado: {error}</p>
         </div>
       ) : empleado ? (
+        <>
+        {location.state?.mensajeExito && <p className="register-feedback mb-4" role="status">{location.state.mensajeExito}</p>}
         <Card className="employee-card mx-auto w-full max-w-3xl gap-0 py-0 ring-0">
           <div className="employee-card-heading">
             <span className="employee-avatar" aria-hidden="true">
@@ -90,6 +112,12 @@ function PaginaDetalleEmpleado() {
             )}
           </div>
         </Card>
+        {esAdmin && (
+          <Button asChild className="mt-6">
+            <Link to={`/empleados/${id}/editar`}>Editar empleado</Link>
+          </Button>
+        )}
+        </>
       ) : (
         <p className="services-message">No se encontró el empleado solicitado.</p>
       )}
