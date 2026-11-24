@@ -35,6 +35,11 @@ export function crearServicioAdicional(datos) {
   return enviarApi("/servicios-adicionales", datos);
 }
 
+// Actualiza los datos editables de un servicio adicional.
+export function actualizarServicioAdicional(id, datos, token) {
+  return actualizarApi(`/servicios-adicionales/${id}`, datos, token);
+}
+
 // Obtiene los empleados registrados.
 export function obtenerEmpleados() {
   return consultarApi("/empleados");
