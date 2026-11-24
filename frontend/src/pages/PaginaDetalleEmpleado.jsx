@@ -3,7 +3,13 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";
 import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
-import { cambiarEstadoEmpleado, obtenerEmpleadoPorId } from "../services/catalogosService.js";
+import {
+  cambiarEstadoEmpleado,
+  obtenerCitasPorEmpleado,
+  obtenerEmpleadoPorId,
+  obtenerRestricciones,
+} from "../services/catalogosService.js";
+import { mostrarFechaRestriccion } from "../lib/restriccionUtils.js";
 import { consultarApi } from "../services/api.js";
 import { obtenerTokenSesion } from "../lib/session.js";
 
@@ -24,6 +30,8 @@ function PaginaDetalleEmpleado() {
   const [actualizandoEstado, setActualizandoEstado] = useState(false);
   const [errorEstado, setErrorEstado] = useState("");
   const [mensajeEstado, setMensajeEstado] = useState("");
+  const [resumen, setResumen] = useState({ citas: [], restricciones: [], cargando: true, error: "" });
+  const [intentoResumen, setIntentoResumen] = useState(0);
 
   useEffect(() => {
     let sigueActivo = true;
@@ -48,6 +56,34 @@ function PaginaDetalleEmpleado() {
       sigueActivo = false;
     };
   }, [id]);
+
+  useEffect(() => {
+    let sigueActivo = true;
+
+    async function cargarResumen() {
+      setResumen({ citas: [], restricciones: [], cargando: true, error: "" });
+      try {
+        const [citas, restricciones] = await Promise.all([
+          obtenerCitasPorEmpleado(id),
+          obtenerRestricciones(),
+        ]);
+        if (!sigueActivo) return;
+        setResumen({
+          citas,
+          restricciones: restricciones.filter((restriccion) =>
+            restriccion.activo && Number(restriccion.empleado?.id ?? restriccion.empleadoId) === Number(id)
+          ),
+          cargando: false,
+          error: "",
+        });
+      } catch (errorConsulta) {
+        if (sigueActivo) setResumen({ citas: [], restricciones: [], cargando: false, error: errorConsulta.message });
+      }
+    }
+
+    cargarResumen();
+    return () => { sigueActivo = false; };
+  }, [id, intentoResumen]);
 
   useEffect(() => {
     let sigueActivo = true;
@@ -140,6 +176,41 @@ function PaginaDetalleEmpleado() {
               </ul>
             ) : (
               <p>No tiene servicios asignados.</p>
+            )}
+          </div>
+          <div className="employee-services">
+            <h3>Citas asignadas</h3>
+            {resumen.cargando ? (
+              <p role="status">Consultando citas…</p>
+            ) : resumen.error ? (
+              <div className="services-error" role="alert">
+                <p>No se pudo consultar la cantidad de citas: {resumen.error}</p>
+                <button type="button" onClick={() => setIntentoResumen((actual) => actual + 1)}>
+                  Intentar de nuevo
+                </button>
+              </div>
+            ) : (
+              <p>{resumen.citas.length}</p>
+            )}
+          </div>
+          <div className="employee-services">
+            <h3>Restricciones activas</h3>
+            {resumen.cargando ? (
+              <p role="status">Consultando restricciones…</p>
+            ) : resumen.error ? (
+              <p className="services-error" role="alert">No se pudieron consultar las restricciones.</p>
+            ) : resumen.restricciones.length ? (
+              <ul>
+                {resumen.restricciones.map((restriccion) => (
+                  <li key={restriccion.id}>
+                    {mostrarFechaRestriccion(restriccion.fecha)} · {restriccion.todoElDia
+                      ? "Todo el día"
+                      : `${restriccion.horaInicio || "—"}–${restriccion.horaFin || "—"}`} · {restriccion.motivo}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>No tiene restricciones activas.</p>
             )}
           </div>
         </Card>
