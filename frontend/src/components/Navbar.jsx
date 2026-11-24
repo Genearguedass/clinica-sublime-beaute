@@ -6,19 +6,54 @@ import {
   escucharCambiosSesion,
   obtenerTokenSesion,
 } from "../lib/session.js";
+import { consultarApi } from "../services/api.js";
 
 function Navbar({ modulePages }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [sesionActiva, setSesionActiva] = useState(() => Boolean(obtenerTokenSesion()));
+  const [rolUsuario, setRolUsuario] = useState(null);
   const currentPage = pathname === "/" ? "home" : pathname.split("/")[1];
-  const moduloActivo = modulePages.some((page) =>
+  const paginasPublicas = ["servicios", "adicionales", "horarios"];
+  const paginasConSesion = ["citas"];
+  const paginasPersonal = ["empleados", "restricciones"];
+  const paginasVisibles = modulePages.filter((page) => {
+    if (paginasPublicas.includes(page)) return true;
+    if (paginasConSesion.includes(page)) return Boolean(rolUsuario);
+    if (paginasPersonal.includes(page)) return ["Administrador", "Empleado"].includes(rolUsuario);
+    return rolUsuario === "Administrador";
+  });
+  const moduloActivo = paginasVisibles.some((page) =>
     pathname.startsWith(`/${page}`)
   );
 
   useEffect(() => {
-    const actualizarSesion = () => setSesionActiva(Boolean(obtenerTokenSesion()));
-    return escucharCambiosSesion(actualizarSesion);
+    let sigueActivo = true;
+
+    const actualizarSesion = async () => {
+      const token = obtenerTokenSesion();
+      setSesionActiva(Boolean(token));
+      if (!token) {
+        setRolUsuario(null);
+        return;
+      }
+
+      try {
+        const usuario = await consultarApi("/usuarios/perfil", token);
+        if (sigueActivo && obtenerTokenSesion() === token) {
+          setRolUsuario(usuario.rol?.nombre || null);
+        }
+      } catch {
+        if (sigueActivo && obtenerTokenSesion() === token) setRolUsuario(null);
+      }
+    };
+
+    actualizarSesion();
+    const dejarDeEscuchar = escucharCambiosSesion(actualizarSesion);
+    return () => {
+      sigueActivo = false;
+      dejarDeEscuchar();
+    };
   }, []);
 
   const handleCerrarSesion = () => {
@@ -49,7 +84,7 @@ function Navbar({ modulePages }) {
                 Módulos
               </summary>
               <div className="module-menu">
-                {modulePages.map((page) => (
+                {paginasVisibles.map((page) => (
                   <NavLink
                     className={({ isActive }) => isActive ? "is-active" : ""}
                     to={`/${page}`}
