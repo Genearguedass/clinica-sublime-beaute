@@ -244,16 +244,32 @@ function PaginaCalculoCita() {
   const onSubmit = async (datos) => {
     clearErrors("root.server");
     if (!estadoDisponibilidad.disponible || !horaSeleccionadaDisponible) {
-      setErrorFormulario("root.server", {
+      setErrorFormulario("horaInicio", {
         type: "validate",
-        message: "Selecciona un horario disponible para continuar.",
+        message: estadoDisponibilidad.error || estadoDisponibilidad.motivo || "El horario dejó de estar disponible. Selecciona otra hora.",
       });
       return;
     }
-    if (!servicioSeleccionado || !horaFin || !estadoPendiente || !usuarioCreador) {
+    if (!servicioSeleccionado) {
+      setErrorFormulario("servicioId", {
+        type: "validate",
+        message: "El tratamiento seleccionado ya no está disponible. Elige otro.",
+      });
+      return;
+    }
+    if (!horaFin) {
+      setErrorFormulario("horaInicio", {
+        type: "validate",
+        message: "La duración del tratamiento no permite calcular una hora de finalización válida.",
+      });
+      return;
+    }
+    if (!estadoPendiente || !usuarioCreador) {
       setErrorFormulario("root.server", {
         type: "validate",
-        message: "Revisa los datos de la cita y la duración antes de continuar.",
+        message: !estadoPendiente
+          ? "El API no devolvió el estado Pendiente necesario para registrar la cita. Vuelve a cargar la página."
+          : "No se pudo verificar tu sesión. Vuelve a iniciar sesión e inténtalo de nuevo.",
       });
       return;
     }
