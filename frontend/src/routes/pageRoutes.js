@@ -7,4 +7,5 @@ export const modulePages = [
   "restricciones",
   "citas",
   "disponibilidad",
+  "agenda-diaria",
 ];
