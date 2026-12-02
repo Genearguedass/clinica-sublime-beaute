@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import registrationPhoto from "../assets/tratamiento-estetico-login.png";
+import { Button } from "../components/ui/button.jsx";
 import { registrarCliente } from "../services/usuariosService.js";
 
 function PaginaRegistro() {
@@ -223,9 +224,9 @@ function PaginaRegistro() {
               {errors.root.server.message}
             </p>
           )}
-          <button type="submit" disabled={isSubmitting}>
+          <Button className="mt-3 h-12 w-full" type="submit" disabled={isSubmitting}>
             {isSubmitting ? "Creando cuenta…" : "Crear cuenta"}
-          </button>
+          </Button>
         </form>
         <p className="register-login-link">
           ¿Ya tienes una cuenta? <Link to="/login">Inicia sesión</Link>
