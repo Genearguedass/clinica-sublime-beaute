@@ -11,6 +11,7 @@ import {
 } from "../lib/servicioUtils.js";
 import {
   crearCita,
+  consultarDisponibilidadCita,
   obtenerAgendaEmpleado,
   obtenerEmpleados,
   obtenerEstadosCita,
@@ -320,6 +321,22 @@ function PaginaCalculoCita() {
       .reduce((total, adicional) => total + Number(adicional.precio), 0);
 
     try {
+      const disponibilidadActual = await consultarDisponibilidadCita({
+        empleadoId: Number(datos.empleadoId),
+        servicioId: Number(datos.servicioId),
+        fecha: datos.fecha,
+        horaInicio: datos.horaInicio,
+        horaFin,
+      });
+
+      if (!disponibilidadActual.disponible) {
+        const mensaje = disponibilidadActual.motivo || "El horario dejó de estar disponible. Selecciona otro horario.";
+        setEstadoDisponibilidad({ cargando: false, error: mensaje, disponible: false });
+        setErrorFormulario("root.server", { type: "validate", message: mensaje });
+        setIntentoDisponibilidad((actual) => actual + 1);
+        return;
+      }
+
       await crearCita({
         clienteId: Number(datos.clienteId),
         empleadoId: Number(datos.empleadoId),
