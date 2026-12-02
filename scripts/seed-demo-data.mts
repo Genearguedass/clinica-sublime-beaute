@@ -355,7 +355,7 @@ async function main() {
   }
 
   console.log("Datos de demostración de Sublime Beauté listos.");
-  console.log("Se prepararon 3 empleados, 2 clientes, 9 servicios, 8 adicionales, horarios de los 7 días, 5 restricciones y 13 citas (4 pendientes, 4 confirmadas, 3 finalizadas y 2 canceladas).");
+  console.log("Se prepararon 3 empleados, 2 clientes, 9 servicios, 8 adicionales, horarios de los 7 días, 8 restricciones y 13 citas (4 pendientes, 4 confirmadas, 3 finalizadas y 2 canceladas).");
   console.log(`Contraseña de las cuentas de demostración: ${password}`);
 }
 
