@@ -17,7 +17,7 @@ Set-Location api
 npx tsx ../scripts/seed-demo-data.mts
 ```
 
-El script prepara 3 empleados, 2 clientes, 9 servicios, 8 servicios adicionales, horarios para los 7 días, 5 restricciones de ejemplo y 13 citas: 4 pendientes, 4 confirmadas, 3 finalizadas y 2 canceladas. Las fechas se calculan con relación al día de ejecución para mantener citas futuras y pasadas útiles para la demostración.
+El script prepara 3 empleados, 2 clientes, 9 servicios, 8 servicios adicionales, horarios para los 7 días, 8 restricciones de ejemplo y 13 citas: 4 pendientes, 4 confirmadas, 3 finalizadas y 2 canceladas. Las restricciones incluyen 2 generales, 3 específicas de empleados, 2 parciales por horas y 1 de día completo. Las fechas se calculan con relación al día de ejecución para mantener citas futuras y pasadas útiles para la demostración.
 
 Las cuentas de ejemplo usan la contraseña `SublimeDemo123`. Se puede definir otra con la variable `DEMO_PASSWORD` antes de ejecutar el script. Los correos terminan en `sublimebeaute.test` y están reservados para pruebas.
 

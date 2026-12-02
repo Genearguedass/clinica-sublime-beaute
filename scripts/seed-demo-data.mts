@@ -307,6 +307,9 @@ async function main() {
     { tipo: "Específica de empleado", empleadoId: empleados[0].id, fecha: fechaRelativa(32), horaInicio: "10:00", horaFin: "12:00", todoElDia: false, motivo: "Capacitación de demostración." },
     { tipo: "Específica de empleado", empleadoId: empleados[1].id, fecha: fechaRelativa(33), horaInicio: "13:00", horaFin: "15:00", todoElDia: false, motivo: "Bloqueo individual de demostración." },
     { tipo: "Parcial por horas", empleadoId: empleados[2].id, fecha: fechaRelativa(34), horaInicio: "14:00", horaFin: "16:00", todoElDia: false, motivo: "Atención interna de demostración." },
+    { tipo: "General del establecimiento", empleadoId: null, fecha: fechaRelativa(35), horaInicio: null, horaFin: null, todoElDia: true, motivo: "Cierre por actividad institucional de demostración." },
+    { tipo: "Específica de empleado", empleadoId: empleados[2].id, fecha: fechaRelativa(36), horaInicio: "09:00", horaFin: "11:00", todoElDia: false, motivo: "Reunión de equipo de demostración." },
+    { tipo: "Parcial por horas", empleadoId: null, fecha: fechaRelativa(37), horaInicio: "15:00", horaFin: "17:00", todoElDia: false, motivo: "Cierre parcial general de demostración." },
   ];
   for (const restriccion of restricciones) {
     await guardarRestriccion({
