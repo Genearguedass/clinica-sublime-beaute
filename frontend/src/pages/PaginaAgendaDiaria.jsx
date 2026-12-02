@@ -12,7 +12,7 @@ import {
 } from "../components/ui/table.jsx";
 import { obtenerTokenSesion } from "../lib/session.js";
 import { consultarApi } from "../services/api.js";
-import { obtenerAgendaEmpleado, obtenerEmpleados, obtenerHorarios } from "../services/catalogosService.js";
+import { obtenerAgendaDiaria } from "../services/catalogosService.js";
 
 function fechaLocalHoy() {
   const hoy = new Date();
@@ -72,21 +72,24 @@ function AgendaDiaria() {
         }
         if (sigueActivo) setEsAdmin(true);
 
-        const [empleados, datosHorarios] = await Promise.all([
-          obtenerEmpleados(),
-          obtenerHorarios(),
-        ]);
-        const activos = empleados.filter((empleado) => empleado.activo);
-        const agendas = await Promise.all(activos.map(async (empleado) => ({
+        const datosAgenda = await obtenerAgendaDiaria(fecha);
+        const restriccionesGenerales = datosAgenda.restriccionesGenerales || [];
+        const agendas = (datosAgenda.empleados || []).map((empleado) => ({
           id: empleado.id,
           nombre: nombreUsuario(empleado.usuario),
-          agenda: await obtenerAgendaEmpleado(empleado.id, fecha),
-        })));
+          agenda: {
+            citas: empleado.citas || [],
+            restricciones: [
+              ...(empleado.restricciones || []),
+              ...restriccionesGenerales,
+            ],
+          },
+        }));
 
         if (sigueActivo) {
           setEsAdmin(true);
           setAgendaEmpleados(agendas);
-          setHorarios(datosHorarios);
+          setHorarios(datosAgenda.horarios || []);
         }
       } catch (errorConsulta) {
         if (sigueActivo) setError(errorConsulta.message);
