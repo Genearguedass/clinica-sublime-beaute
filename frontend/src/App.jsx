@@ -25,9 +25,11 @@ import PaginaDetalleCita from "./pages/PaginaDetalleCita.jsx";
 import PaginaEditarCita from "./pages/PaginaEditarCita.jsx";
 import PaginaCalculoCita from "./pages/PaginaCalculoCita.jsx";
 import PaginaAgendaDiaria from "./pages/PaginaAgendaDiaria.jsx";
+import PaginaDisponibilidad from "./pages/PaginaDisponibilidad.jsx";
 import PaginaNoEncontrada from "./pages/PaginaNoEncontrada.jsx";
 import MainLayout from "./layouts/MainLayout.jsx";
 import RutaProtegida from "./components/RutaProtegida.jsx";
+import RutaSoloVisitantes from "./components/RutaSoloVisitantes.jsx";
 import { modulePages } from "./routes/pageRoutes.js";
 
 const roles = {
@@ -43,7 +45,7 @@ function App() {
         <Routes>
           <Route path="/" element={<PaginaInicio />} />
           <Route path="/login" element={<PaginaInicioSesion />} />
-          <Route path="/registro" element={<PaginaRegistro />} />
+          <Route path="/registro" element={<RutaSoloVisitantes><PaginaRegistro /></RutaSoloVisitantes>} />
           <Route path="/perfil" element={<RutaProtegida roles={roles.usuario}><PaginaPerfil /></RutaProtegida>} />
           <Route path="/servicios/nuevo" element={<RutaProtegida roles={roles.administrador}><PaginaCrearServicio /></RutaProtegida>} />
           <Route path="/servicios/:id/editar" element={<RutaProtegida roles={roles.administrador}><PaginaEditarServicio /></RutaProtegida>} />
@@ -63,6 +65,7 @@ function App() {
           <Route path="/restricciones/:id" element={<RutaProtegida roles={roles.personal}><PaginaDetalleRestriccion /></RutaProtegida>} />
           <Route path="/restricciones" element={<RutaProtegida roles={roles.personal}><PaginaRestricciones /></RutaProtegida>} />
           <Route path="/citas/calculo" element={<RutaProtegida roles={roles.personal}><PaginaCalculoCita /></RutaProtegida>} />
+          <Route path="/disponibilidad" element={<RutaProtegida roles={roles.usuario}><PaginaDisponibilidad /></RutaProtegida>} />
           <Route path="/agenda-diaria" element={<RutaProtegida roles={roles.administrador}><PaginaAgendaDiaria /></RutaProtegida>} />
           <Route path="/citas/:id/editar" element={<RutaProtegida roles={roles.personal} recurso="cita"><PaginaEditarCita /></RutaProtegida>} />
           <Route path="/citas/:id" element={<RutaProtegida roles={roles.usuario} recurso="cita"><PaginaDetalleCita /></RutaProtegida>} />

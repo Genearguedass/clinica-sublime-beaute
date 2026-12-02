@@ -15,7 +15,7 @@ function Navbar({ modulePages }) {
   const [rolUsuario, setRolUsuario] = useState(null);
   const currentPage = pathname === "/" ? "home" : pathname.split("/")[1];
   const paginasPublicas = ["servicios", "adicionales", "horarios"];
-  const paginasConSesion = ["citas"];
+  const paginasConSesion = ["citas", "disponibilidad"];
   const paginasPersonal = ["empleados", "restricciones"];
   const paginasVisibles = modulePages.filter((page) => {
     if (paginasPublicas.includes(page)) return true;

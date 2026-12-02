@@ -6,4 +6,5 @@ export const modulePages = [
   "horarios",
   "restricciones",
   "citas",
+  "disponibilidad",
 ];
