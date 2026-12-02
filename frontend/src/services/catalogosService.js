@@ -90,6 +90,11 @@ export function obtenerHorarios() {
   return consultarApi("/horarios-atencion");
 }
 
+// Obtiene el detalle de un horario mediante su identificador.
+export function obtenerHorarioPorId(id) {
+  return consultarApi(`/horarios-atencion/${id}`);
+}
+
 // Obtiene las restricciones de horario.
 export function obtenerRestricciones() {
   return consultarApi("/restricciones-horario");
@@ -150,7 +155,7 @@ export function cambiarEstadoCita(id, estadoCitaId, token) {
   return modificarApi(`/citas/${id}/estado`, { estadoCitaId: Number(estadoCitaId) }, token);
 }
 
-// Consulta si el intervalo solicitado sigue disponible al editar una cita.
+// Consulta si el intervalo solicitado está disponible antes de crear o actualizar una cita.
 export function consultarDisponibilidadCita(datos) {
   return enviarApi("/citas/disponibilidad", datos);
 }

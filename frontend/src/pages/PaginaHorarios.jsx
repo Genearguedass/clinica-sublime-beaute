@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Badge } from "../components/ui/badge.jsx";
+import { Button } from "../components/ui/button.jsx";
+import { MensajeEstado } from "../components/ui/mensaje-estado.jsx";
+import { Link } from "react-router-dom";
 import {
   Table,
   TableBody,
@@ -80,16 +83,16 @@ function PaginaHorarios() {
       )}
 
       {cargando ? (
-        <p className="services-message" role="status">Cargando horarios…</p>
+        <MensajeEstado>Cargando horarios…</MensajeEstado>
       ) : error ? (
-        <div className="services-message services-error" role="alert">
+        <MensajeEstado tipo="error">
           <p>No se pudieron cargar los horarios: {error}</p>
           <button type="button" onClick={() => setIntento(intento + 1)}>
             Intentar de nuevo
           </button>
-        </div>
+        </MensajeEstado>
       ) : horarios.length === 0 ? (
-        <p className="services-message">No hay horarios registrados por el momento.</p>
+        <MensajeEstado tipo="vacio">No hay horarios registrados por el momento.</MensajeEstado>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--card)]">
           <Table className="min-w-[560px]">
@@ -100,6 +103,7 @@ function PaginaHorarios() {
                 <TableHead>Hora de inicio</TableHead>
                 <TableHead>Hora de cierre</TableHead>
                 <TableHead>Estado</TableHead>
+                <TableHead>Acciones</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -119,6 +123,11 @@ function PaginaHorarios() {
                     >
                       {horario.activo ? "Activo" : "Inactivo"}
                     </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Button asChild size="sm" variant="outline">
+                      <Link to={`/horarios/${horario.id}`}>Ver detalle</Link>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}

@@ -17,6 +17,7 @@ import PaginaEditarEmpleado from "./pages/PaginaEditarEmpleado.jsx";
 import PaginaCrearEmpleado from "./pages/PaginaCrearEmpleado.jsx";
 import PaginaAgendaEmpleado from "./pages/PaginaAgendaEmpleado.jsx";
 import PaginaHorarios from "./pages/PaginaHorarios.jsx";
+import PaginaDetalleHorario from "./pages/PaginaDetalleHorario.jsx";
 import PaginaRestricciones from "./pages/PaginaRestricciones.jsx";
 import PaginaDetalleRestriccion from "./pages/PaginaDetalleRestriccion.jsx";
 import PaginaCitas from "./pages/PaginaCitas.jsx";
@@ -58,6 +59,7 @@ function App() {
           <Route path="/empleados/:id" element={<RutaProtegida roles={roles.personal}><PaginaDetalleEmpleado /></RutaProtegida>} />
           <Route path="/empleados" element={<RutaProtegida roles={roles.personal}><PaginaEmpleados /></RutaProtegida>} />
           <Route path="/horarios" element={<PaginaHorarios />} />
+          <Route path="/horarios/:id" element={<PaginaDetalleHorario />} />
           <Route path="/restricciones/:id" element={<RutaProtegida roles={roles.personal}><PaginaDetalleRestriccion /></RutaProtegida>} />
           <Route path="/restricciones" element={<RutaProtegida roles={roles.personal}><PaginaRestricciones /></RutaProtegida>} />
           <Route path="/citas/calculo" element={<RutaProtegida roles={roles.personal}><PaginaCalculoCita /></RutaProtegida>} />
