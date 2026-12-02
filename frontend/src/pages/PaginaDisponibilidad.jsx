@@ -3,6 +3,8 @@ import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
 import { MensajeEstado } from "../components/ui/mensaje-estado.jsx";
 import { consultarDisponibilidadCita, obtenerEmpleados, obtenerServicios } from "../services/catalogosService.js";
+import { consultarApi } from "../services/api.js";
+import { obtenerTokenSesion } from "../lib/session.js";
 import { mostrarDuracion } from "../lib/servicioUtils.js";
 
 function fechaLocalHoy() {
@@ -29,6 +31,7 @@ function PaginaDisponibilidad() {
   const [fecha, setFecha] = useState(fechaLocalHoy);
   const [horaInicio, setHoraInicio] = useState("");
   const [resultado, setResultado] = useState(null);
+  const [usuarioActual, setUsuarioActual] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [consultando, setConsultando] = useState(false);
   const [error, setError] = useState("");
@@ -36,8 +39,11 @@ function PaginaDisponibilidad() {
 
   const servicioSeleccionado = servicios.find((servicio) => servicio.id === Number(servicioId));
   const empleadosDisponibles = useMemo(() => empleados.filter((empleado) =>
-    empleado.activo && empleado.servicios?.some((servicio) => servicio.id === Number(servicioId))
-  ), [empleados, servicioId]);
+    empleado.activo &&
+    empleado.servicios?.some((servicio) => servicio.id === Number(servicioId)) &&
+    (usuarioActual?.rol?.nombre !== "Empleado" ||
+      Number(empleado.id) === Number(usuarioActual.empleado?.id))
+  ), [empleados, servicioId, usuarioActual]);
   const horaFin = calcularHoraFin(horaInicio, servicioSeleccionado?.duracionMinutos);
 
   useEffect(() => {
@@ -47,13 +53,15 @@ function PaginaDisponibilidad() {
       setCargando(true);
       setError("");
       try {
-        const [datosServicios, datosEmpleados] = await Promise.all([
+        const [datosServicios, datosEmpleados, usuario] = await Promise.all([
           obtenerServicios(),
           obtenerEmpleados(),
+          consultarApi("/usuarios/perfil", obtenerTokenSesion()),
         ]);
         if (sigueActivo) {
           setServicios(datosServicios.filter((servicio) => servicio.activo));
           setEmpleados(datosEmpleados.filter((empleado) => empleado.activo));
+          setUsuarioActual(usuario);
         }
       } catch (errorConsulta) {
         if (sigueActivo) setError(errorConsulta.message);

@@ -114,8 +114,7 @@ function PaginaDetalleCita() {
   }, [token]);
 
   const puedeCancelar = useMemo(() => {
-    if (!cita || !usuarioActual || !cita.estadoCita?.permiteCancelacionCliente ||
-      cita.estadoCita?.nombre === "Cancelada") return false;
+    if (!cita || !usuarioActual || ["Cancelada", "Finalizada"].includes(cita.estadoCita?.nombre)) return false;
 
     const rol = usuarioActual.rol?.nombre;
     if (rol === "Administrador") return true;
@@ -123,7 +122,8 @@ function PaginaDetalleCita() {
       return Number(usuarioActual.id) === Number(cita.empleado?.usuario?.id);
     }
     if (rol === "Cliente") {
-      return Number(usuarioActual.id) === Number(cita.cliente?.id);
+      return cita.estadoCita?.permiteCancelacionCliente &&
+        Number(usuarioActual.id) === Number(cita.cliente?.id);
     }
     return false;
   }, [cita, usuarioActual]);
@@ -142,11 +142,12 @@ function PaginaDetalleCita() {
   const opcionesEstado = estadosCita.filter((estado) =>
     estado.nombre !== "Cancelada" && estado.id !== cita?.estadoCita?.id
   );
+  const esPersonalActual = ["Administrador", "Empleado"].includes(usuarioActual?.rol?.nombre);
 
   const confirmarCancelacion = async (event) => {
     event.preventDefault();
     const motivo = motivoCancelacion.trim();
-    if (motivo.length < 5 || motivo.length > 255) {
+    if (!esPersonalActual && (motivo.length < 5 || motivo.length > 255)) {
       setErrorCancelacion("Escribe un motivo de entre 5 y 255 caracteres.");
       return;
     }
@@ -155,7 +156,14 @@ function PaginaDetalleCita() {
     setErrorCancelacion("");
     setMensajeCancelacion("");
     try {
-      const citaActualizada = await cancelarCita(id, motivo, token);
+      let citaActualizada;
+      if (esPersonalActual) {
+        const estadoCancelada = estadosCita.find((estado) => estado.nombre === "Cancelada");
+        if (!estadoCancelada) throw new Error("El API no devolvió el estado Cancelada.");
+        citaActualizada = await cambiarEstadoCita(id, estadoCancelada.id, token);
+      } else {
+        citaActualizada = await cancelarCita(id, motivo, token);
+      }
       setCita(citaActualizada);
       setMensajeCancelacion("La cita se canceló correctamente.");
       setMostrarFormularioCancelacion(false);
@@ -209,7 +217,7 @@ function PaginaDetalleCita() {
           {location.state?.mensajeExito && <p className="register-feedback mb-4" role="status">{location.state.mensajeExito}</p>}
           <Card className="employee-card mx-auto w-full max-w-3xl gap-4">
             <div className="employee-card-heading">
-              <h2>Cita #{cita.id}</h2>
+              <h2>Información de la cita</h2>
               <Badge className={colorEstadoCita(cita.estadoCita?.nombre)} variant="secondary">
                 {cita.estadoCita?.nombre || "Sin estado"}
               </Badge>
@@ -315,29 +323,35 @@ function PaginaDetalleCita() {
                 <DialogHeader>
                   <DialogTitle>Cancelar cita</DialogTitle>
                   <DialogDescription>
-                    Indica el motivo para registrar la cancelación.
+                    {esPersonalActual
+                      ? "Confirma que deseas cambiar el estado de esta cita a Cancelada."
+                      : "Indica el motivo para registrar la cancelación."}
                   </DialogDescription>
                 </DialogHeader>
                 <form className="grid gap-3" onSubmit={confirmarCancelacion}>
-                <label htmlFor="cancellation-reason" className="font-semibold">
-                  Motivo de cancelación
-                </label>
-                <textarea
-                  id="cancellation-reason"
-                  rows={3}
-                  minLength={5}
-                  maxLength={255}
-                  required
-                  value={motivoCancelacion}
-                  onChange={(event) => setMotivoCancelacion(event.target.value)}
-                  aria-invalid={Boolean(errorCancelacion)}
-                  aria-describedby={errorCancelacion ? "cancellation-error" : undefined}
-                  placeholder="Indica por qué se cancela la cita"
-                />
-                <p className="text-sm text-[var(--muted)]">Escribe entre 5 y 255 caracteres.</p>
+                {!esPersonalActual && (
+                  <>
+                    <label htmlFor="cancellation-reason" className="font-semibold">
+                      Motivo de cancelación
+                    </label>
+                    <textarea
+                      id="cancellation-reason"
+                      rows={3}
+                      minLength={5}
+                      maxLength={255}
+                      required
+                      value={motivoCancelacion}
+                      onChange={(event) => setMotivoCancelacion(event.target.value)}
+                      aria-invalid={Boolean(errorCancelacion)}
+                      aria-describedby={errorCancelacion ? "cancellation-error" : undefined}
+                      placeholder="Indica por qué se cancela la cita"
+                    />
+                    <p className="text-sm text-[var(--muted)]">Escribe entre 5 y 255 caracteres.</p>
+                  </>
+                )}
                 {errorCancelacion && <p id="cancellation-error" className="register-field-error" role="alert">{errorCancelacion}</p>}
                 <DialogFooter>
-                  <Button type="submit" disabled={cancelando || motivoCancelacion.trim().length < 5}>
+                  <Button type="submit" disabled={cancelando || (!esPersonalActual && motivoCancelacion.trim().length < 5)}>
                     {cancelando ? "Cancelando…" : "Confirmar cancelación"}
                   </Button>
                   <DialogClose asChild>
