@@ -6,6 +6,9 @@ import { consultarDisponibilidadCita, obtenerEmpleados, obtenerServicios } from 
 import { consultarApi } from "../services/api.js";
 import { obtenerTokenSesion } from "../lib/session.js";
 import { mostrarDuracion } from "../lib/servicioUtils.js";
+import { mostrarFechaCita } from "../lib/citaUtils.js";
+import { horaAMinutos, nombreDia } from "../lib/disponibilidadUtils.js";
+import { obtenerAgendaDisponibilidadEmpleado, obtenerHorarios } from "../services/catalogosService.js";
 
 function fechaLocalHoy() {
   const hoy = new Date();
@@ -28,6 +31,7 @@ function PaginaDisponibilidad() {
   const [empleados, setEmpleados] = useState([]);
   const [servicioId, setServicioId] = useState("");
   const [empleadoId, setEmpleadoId] = useState("");
+  const [horarios, setHorarios] = useState([]);
   const [fecha, setFecha] = useState(fechaLocalHoy);
   const [horaInicio, setHoraInicio] = useState("");
   const [resultado, setResultado] = useState(null);
@@ -45,6 +49,12 @@ function PaginaDisponibilidad() {
       Number(empleado.id) === Number(usuarioActual.empleado?.id))
   ), [empleados, servicioId, usuarioActual]);
   const horaFin = calcularHoraFin(horaInicio, servicioSeleccionado?.duracionMinutos);
+  const horariosDelDia = horarios.filter((horario) => {
+    const nombreHorario = horario.diaSemana?.nombre?.normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase("es");
+    return horario.activo && nombreHorario === nombreDia(fecha);
+  });
 
   useEffect(() => {
     let sigueActivo = true;
@@ -53,14 +63,16 @@ function PaginaDisponibilidad() {
       setCargando(true);
       setError("");
       try {
-        const [datosServicios, datosEmpleados, usuario] = await Promise.all([
+        const [datosServicios, datosEmpleados, datosHorarios, usuario] = await Promise.all([
           obtenerServicios(),
           obtenerEmpleados(),
+          obtenerHorarios(),
           consultarApi("/usuarios/perfil", obtenerTokenSesion()),
         ]);
         if (sigueActivo) {
           setServicios(datosServicios.filter((servicio) => servicio.activo));
           setEmpleados(datosEmpleados.filter((empleado) => empleado.activo));
+          setHorarios(datosHorarios);
           setUsuarioActual(usuario);
         }
       } catch (errorConsulta) {
@@ -82,21 +94,72 @@ function PaginaDisponibilidad() {
   const consultarDisponibilidad = async (event) => {
     event.preventDefault();
     limpiarResultado();
-    if (!servicioSeleccionado || !empleadoId || !fecha || !horaInicio || !horaFin) {
-      setError("Completa el servicio, empleado, fecha y hora para consultar.");
+    const mensajeValidacion = !servicioSeleccionado
+      ? "Selecciona el servicio que quieres consultar."
+      : !empleadoId
+        ? "Selecciona un empleado asignado a ese servicio."
+        : !fecha
+          ? "Selecciona la fecha de la cita."
+          : !horaInicio
+            ? "Selecciona la hora de inicio."
+            : !horaFin
+              ? `El servicio no puede finalizar después de medianoche. La hora ${horaInicio} más su duración excede el día.`
+              : "";
+    if (mensajeValidacion) {
+      setError(mensajeValidacion);
       return;
     }
 
     setConsultando(true);
     try {
-      const respuesta = await consultarDisponibilidadCita({
-        empleadoId: Number(empleadoId),
-        servicioId: Number(servicioId),
+      const empleadoSeleccionado = empleadosDisponibles.find((empleado) => empleado.id === Number(empleadoId));
+      const nombreEmpleado = [empleadoSeleccionado?.usuario?.nombre, empleadoSeleccionado?.usuario?.primerApellido]
+        .filter(Boolean)
+        .join(" ") || "el empleado seleccionado";
+      const consulta = {
+        servicio: servicioSeleccionado.nombre,
+        empleado: nombreEmpleado,
         fecha,
         horaInicio,
         horaFin,
+      };
+      const [respuesta, agenda] = await Promise.all([
+        consultarDisponibilidadCita({
+          empleadoId: Number(empleadoId),
+          servicioId: Number(servicioId),
+          fecha,
+          horaInicio,
+          horaFin,
+        }),
+        obtenerAgendaDisponibilidadEmpleado(Number(empleadoId), fecha).catch(() => null),
+      ]);
+
+      let detalle = respuesta.motivo || "El horario no está disponible.";
+      const inicioSolicitado = horaAMinutos(horaInicio);
+      const finSolicitado = horaAMinutos(horaFin);
+      const restriccion = agenda?.restricciones?.find((item) => {
+        if (item.todoElDia) return true;
+        const inicioBloqueo = horaAMinutos(item.horaInicio);
+        const finBloqueo = horaAMinutos(item.horaFin);
+        return inicioBloqueo !== null && finBloqueo !== null && inicioSolicitado < finBloqueo && finSolicitado > inicioBloqueo;
       });
-      setResultado(respuesta);
+
+      if (!respuesta.disponible && horariosDelDia.length === 0) {
+        detalle = `La clínica no tiene horario de atención el ${mostrarFechaCita(fecha)}.`;
+      } else if (!respuesta.disponible && respuesta.cita) {
+        detalle = `Se cruza con otra cita de ${respuesta.cita.horaInicio} a ${respuesta.cita.horaFin}${respuesta.cita.estadoCita?.nombre ? ` (${respuesta.cita.estadoCita.nombre})` : ""}.`;
+      } else if (!respuesta.disponible && restriccion?.todoElDia) {
+        detalle = `Hay una restricción para todo el día${restriccion.motivo ? `: ${restriccion.motivo}` : ""}.`;
+      } else if (!respuesta.disponible && restriccion) {
+        detalle = `Se cruza con una restricción de ${restriccion.horaInicio} a ${restriccion.horaFin}${restriccion.motivo ? `: ${restriccion.motivo}` : ""}.`;
+      } else if (!respuesta.disponible && respuesta.motivo?.includes("fuera del horario de atención")) {
+        const intervalosAtencion = horariosDelDia
+          .map((horario) => `${horario.horaInicio} a ${horario.horaFin}`)
+          .join(" y ");
+        detalle = `El intervalo solicitado, de ${horaInicio} a ${horaFin}, queda fuera del horario de atención. La clínica atiende de ${intervalosAtencion}.`;
+      }
+
+      setResultado({ ...respuesta, consulta, detalle });
     } catch (errorConsulta) {
       setError(errorConsulta.message);
     } finally {
@@ -184,7 +247,15 @@ function PaginaDisponibilidad() {
 
       {resultado && (
         <MensajeEstado tipo={resultado.disponible ? "exito" : "error"} className="mx-auto mt-5 max-w-2xl">
-          {resultado.motivo || (resultado.disponible ? "El horario está disponible." : "El horario no está disponible.")}
+          <div className="grid gap-1">
+            <p className="font-semibold">
+              {resultado.disponible ? "El horario está disponible." : "El horario no está disponible."}
+            </p>
+            <p>
+              {resultado.consulta.servicio} · {mostrarFechaCita(resultado.consulta.fecha)} · {resultado.consulta.horaInicio}–{resultado.consulta.horaFin} · {resultado.consulta.empleado}
+            </p>
+            {!resultado.disponible && <p>{resultado.detalle}</p>}
+          </div>
         </MensajeEstado>
       )}
     </div>

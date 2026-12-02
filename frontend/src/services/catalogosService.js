@@ -90,6 +90,11 @@ export function obtenerAgendaDiaria(fecha) {
   return consultarApi(`/citas/agenda-diaria?fecha=${encodeURIComponent(fecha)}`);
 }
 
+// Consulta citas y restricciones aplicables a la disponibilidad de un empleado.
+export function obtenerAgendaDisponibilidadEmpleado(id, fecha) {
+  return consultarApi(`/citas/agenda-empleado/${id}?fecha=${encodeURIComponent(fecha)}`);
+}
+
 // Obtiene los horarios de atención.
 export function obtenerHorarios() {
   return consultarApi("/horarios-atencion");
