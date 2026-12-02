@@ -100,6 +100,8 @@ function PaginaDisponibilidad() {
         ? "Selecciona un empleado asignado a ese servicio."
         : !fecha
           ? "Selecciona la fecha de la cita."
+        : fecha < fechaLocalHoy()
+          ? "La fecha seleccionada ya pasó. Elige hoy o una fecha futura."
           : !horaInicio
             ? "Selecciona la hora de inicio."
             : !horaFin
@@ -197,7 +199,7 @@ function PaginaDisponibilidad() {
         <MensajeEstado tipo="vacio">No hay servicios activos para consultar.</MensajeEstado>
       ) : (
         <Card className="mx-auto w-full max-w-2xl gap-5 p-6">
-          <form className="login-form service-create-form" onSubmit={consultarDisponibilidad}>
+          <form className="login-form service-create-form" noValidate onSubmit={consultarDisponibilidad}>
             <div>
               <label htmlFor="availability-service">Servicio</label>
               <select id="availability-service" required value={servicioId} onChange={(event) => {

@@ -29,6 +29,11 @@ function nombreUsuario(usuario = {}) {
     .join(" ");
 }
 
+function ErrorCampoCita({ id, mensaje }) {
+  if (!mensaje) return null;
+  return <p id={id} className="register-field-error" role="alert">{mensaje}</p>;
+}
+
 function PaginaEditarCita() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -52,6 +57,7 @@ function PaginaEditarCita() {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
   const [errorGuardado, setErrorGuardado] = useState("");
+  const [erroresCampos, setErroresCampos] = useState({});
   const [estadoDisponibilidad, setEstadoDisponibilidad] = useState({ cargando: false, disponible: null, motivo: "" });
   const [agendaDia, setAgendaDia] = useState(null);
   const [cargandoAgenda, setCargandoAgenda] = useState(false);
@@ -196,27 +202,37 @@ function PaginaEditarCita() {
 
   const actualizarCampo = (campo, valor) => {
     setDatos((actuales) => ({ ...actuales, [campo]: valor }));
+    setErroresCampos((actuales) => ({ ...actuales, [campo]: "" }));
     setErrorGuardado("");
   };
 
   const enviarFormulario = async (event) => {
     event.preventDefault();
     setErrorGuardado("");
-    if (!datos.clienteId || !datos.servicioId || !datos.empleadoId || !datos.fecha || !datos.horaInicio) {
-      setErrorGuardado("Completa cliente, servicio, empleado, fecha y hora de inicio.");
-      return;
-    }
     const observaciones = datos.observaciones.trim();
-    if (observaciones && (observaciones.length < 3 || observaciones.length > 500)) {
-      setErrorGuardado("Las observaciones deben tener entre 3 y 500 caracteres, o dejarse vacías.");
-      return;
+    const nuevosErrores = {};
+    if (!datos.clienteId) nuevosErrores.clienteId = "Selecciona el cliente de esta cita.";
+    if (!datos.servicioId) nuevosErrores.servicioId = "Selecciona el tratamiento que se realizará.";
+    if (!datos.empleadoId) {
+      nuevosErrores.empleadoId = empleadosDisponibles.length
+        ? "Selecciona quién atenderá la cita."
+        : "No hay empleados activos asignados al tratamiento seleccionado.";
     }
-    if (!estadoDisponibilidad.disponible) {
-      setErrorGuardado(estadoDisponibilidad.motivo || "Espera a que se valide la disponibilidad antes de guardar.");
-      return;
-    }
-    if (!servicio || !horaFin) {
-      setErrorGuardado("Revisa el servicio y el horario seleccionados.");
+    if (!datos.fecha) nuevosErrores.fecha = "Selecciona la fecha de la cita.";
+    else if (datos.fecha < fechaLocalActual()) nuevosErrores.fecha = "La fecha de la cita no puede estar en el pasado.";
+    if (!datos.horaInicio) nuevosErrores.horaInicio = horariosDisponibles.length
+      ? "Selecciona una hora de inicio disponible."
+      : "No hay horarios disponibles para esa fecha y tratamiento.";
+    else if (!horaFin) nuevosErrores.horaInicio = `A las ${datos.horaInicio}, el tratamiento terminaría después de medianoche.`;
+    if (!servicio && datos.servicioId) nuevosErrores.servicioId = "El tratamiento seleccionado ya no está disponible. Elige otro.";
+    if (observaciones && observaciones.length < 3) nuevosErrores.observaciones = "Escribe al menos 3 caracteres o deja las observaciones vacías.";
+    else if (observaciones.length > 500) nuevosErrores.observaciones = "Las observaciones no pueden superar los 500 caracteres.";
+
+    setErroresCampos(nuevosErrores);
+    if (Object.keys(nuevosErrores).length > 0) return;
+
+    if (estadoDisponibilidad.disponible !== true) {
+      setErroresCampos({ horaInicio: estadoDisponibilidad.motivo || "Espera a que termine la validación de disponibilidad." });
       return;
     }
 
@@ -258,18 +274,19 @@ function PaginaEditarCita() {
       </section>
 
       <Card className="mx-auto w-full max-w-3xl gap-5 p-6">
-        <form className="login-form service-create-form" onSubmit={enviarFormulario}>
+        <form className="login-form service-create-form" noValidate onSubmit={enviarFormulario}>
           <div>
             <label htmlFor="edit-appointment-client">Cliente <span className="register-required">*</span></label>
-            <select id="edit-appointment-client" required value={datos.clienteId} onChange={(event) => actualizarCampo("clienteId", event.target.value)}>
+            <select id="edit-appointment-client" required aria-invalid={Boolean(erroresCampos.clienteId)} aria-describedby={erroresCampos.clienteId ? "edit-appointment-client-error" : undefined} value={datos.clienteId} onChange={(event) => actualizarCampo("clienteId", event.target.value)}>
               <option value="">Selecciona un cliente</option>
               {clientes.map((cliente) => <option key={cliente.id} value={cliente.id}>{nombreUsuario(cliente)} · {cliente.correo}</option>)}
             </select>
+            <ErrorCampoCita id="edit-appointment-client-error" mensaje={erroresCampos.clienteId} />
           </div>
 
           <div>
             <label htmlFor="edit-appointment-service">Servicio principal <span className="register-required">*</span></label>
-            <select id="edit-appointment-service" required value={datos.servicioId} onChange={(event) => {
+            <select id="edit-appointment-service" required aria-invalid={Boolean(erroresCampos.servicioId)} aria-describedby={erroresCampos.servicioId ? "edit-appointment-service-error" : undefined} value={datos.servicioId} onChange={(event) => {
               actualizarCampo("servicioId", event.target.value);
               actualizarCampo("empleadoId", "");
               actualizarCampo("horaInicio", "");
@@ -277,11 +294,12 @@ function PaginaEditarCita() {
               <option value="">Selecciona un servicio</option>
               {servicios.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}
             </select>
+            <ErrorCampoCita id="edit-appointment-service-error" mensaje={erroresCampos.servicioId} />
           </div>
 
           <div>
             <label htmlFor="edit-appointment-employee">Empleado <span className="register-required">*</span></label>
-            <select id="edit-appointment-employee" required disabled={!servicio} value={datos.empleadoId} onChange={(event) => {
+            <select id="edit-appointment-employee" required aria-invalid={Boolean(erroresCampos.empleadoId)} aria-describedby={erroresCampos.empleadoId ? "edit-appointment-employee-error" : undefined} disabled={!servicio} value={datos.empleadoId} onChange={(event) => {
               actualizarCampo("empleadoId", event.target.value);
               actualizarCampo("horaInicio", "");
             }}>
@@ -289,22 +307,25 @@ function PaginaEditarCita() {
               {empleadosDisponibles.map((empleado) => <option key={empleado.id} value={empleado.id}>{nombreUsuario(empleado.usuario)}</option>)}
             </select>
             {servicio && empleadosDisponibles.length === 0 && <p className="services-message">No hay empleados activos asignados a este servicio.</p>}
+            <ErrorCampoCita id="edit-appointment-employee-error" mensaje={erroresCampos.empleadoId} />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="edit-appointment-date">Fecha <span className="register-required">*</span></label>
-              <input id="edit-appointment-date" type="date" min={fechaLocalActual()} required value={datos.fecha} onChange={(event) => {
+              <input id="edit-appointment-date" type="date" min={fechaLocalActual()} required aria-invalid={Boolean(erroresCampos.fecha)} aria-describedby={erroresCampos.fecha ? "edit-appointment-date-error" : undefined} value={datos.fecha} onChange={(event) => {
                 actualizarCampo("fecha", event.target.value);
                 actualizarCampo("horaInicio", "");
               }} />
+              <ErrorCampoCita id="edit-appointment-date-error" mensaje={erroresCampos.fecha} />
             </div>
             <div>
               <label htmlFor="edit-appointment-time">Hora de inicio <span className="register-required">*</span></label>
-              <select id="edit-appointment-time" required disabled={cargandoAgenda || !datos.empleadoId || !datos.fecha || !horariosDisponibles.length} value={datos.horaInicio} onChange={(event) => actualizarCampo("horaInicio", event.target.value)}>
+              <select id="edit-appointment-time" required aria-invalid={Boolean(erroresCampos.horaInicio)} aria-describedby={erroresCampos.horaInicio ? "edit-appointment-time-error" : undefined} disabled={cargandoAgenda || !datos.empleadoId || !datos.fecha || !horariosDisponibles.length} value={datos.horaInicio} onChange={(event) => actualizarCampo("horaInicio", event.target.value)}>
                 <option value="">{cargandoAgenda ? "Consultando horarios…" : "Selecciona un horario disponible"}</option>
                 {horariosDisponibles.map((hora) => <option key={hora} value={hora}>{hora}</option>)}
               </select>
+              <ErrorCampoCita id="edit-appointment-time-error" mensaje={erroresCampos.horaInicio} />
               {!cargandoAgenda && datos.empleadoId && datos.fecha && !errorAgenda && !horariosDisponibles.length && (
                 <p className="services-message">No hay horarios disponibles para esta fecha y servicio.</p>
               )}
@@ -384,7 +405,8 @@ function PaginaEditarCita() {
 
           <div>
             <label htmlFor="edit-appointment-notes">Observaciones <span>(opcional)</span></label>
-            <textarea id="edit-appointment-notes" rows={3} maxLength={500} value={datos.observaciones} onChange={(event) => actualizarCampo("observaciones", event.target.value)} />
+            <textarea id="edit-appointment-notes" rows={3} maxLength={500} aria-invalid={Boolean(erroresCampos.observaciones)} aria-describedby={erroresCampos.observaciones ? "edit-appointment-notes-error" : undefined} value={datos.observaciones} onChange={(event) => actualizarCampo("observaciones", event.target.value)} />
+            <ErrorCampoCita id="edit-appointment-notes-error" mensaje={erroresCampos.observaciones} />
           </div>
 
           <Card className="gap-3 border border-[var(--line)] bg-[#fffdfa] p-4 ring-0">
@@ -407,7 +429,7 @@ function PaginaEditarCita() {
             </p>
           )}
           {errorGuardado && <p className="register-field-error" role="alert">{errorGuardado}</p>}
-          <Button type="submit" disabled={guardando || estadoDisponibilidad.cargando || estadoDisponibilidad.disponible !== true || clientes.length === 0}>
+          <Button type="submit" disabled={guardando || estadoDisponibilidad.cargando || clientes.length === 0}>
             {guardando ? "Guardando cambios…" : "Guardar cambios"}
           </Button>
         </form>
