@@ -4,29 +4,24 @@ import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
 import { consultarApi } from "../services/api.js";
 import { obtenerTokenSesion } from "../lib/session.js";
+import {
+  calcularHoraFin,
+  fechaLocalActual,
+  nombreDia,
+  obtenerHorariosDisponibles,
+} from "../lib/disponibilidadUtils.js";
 import { mostrarDuracion, mostrarPrecio } from "../lib/servicioUtils.js";
+import { mostrarFechaCita } from "../lib/citaUtils.js";
 import {
   actualizarCita,
   consultarDisponibilidadCita,
   obtenerCitaPorId,
+  obtenerAgendaEmpleado,
   obtenerEmpleados,
   obtenerServicios,
   obtenerServiciosAdicionales,
   obtenerUsuariosPorRol,
 } from "../services/catalogosService.js";
-
-function fechaLocalHoy() {
-  const hoy = new Date();
-  return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
-}
-
-function calcularHoraFin(horaInicio, duracion) {
-  if (!horaInicio || !duracion) return "";
-  const [horas, minutos] = horaInicio.split(":").map(Number);
-  const total = horas * 60 + minutos + Number(duracion);
-  if (total >= 24 * 60) return "";
-  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
-}
 
 function nombreUsuario(usuario = {}) {
   return [usuario.nombre, usuario.primerApellido, usuario.segundoApellido]
@@ -58,6 +53,10 @@ function PaginaEditarCita() {
   const [error, setError] = useState("");
   const [errorGuardado, setErrorGuardado] = useState("");
   const [estadoDisponibilidad, setEstadoDisponibilidad] = useState({ cargando: false, disponible: null, motivo: "" });
+  const [agendaDia, setAgendaDia] = useState(null);
+  const [cargandoAgenda, setCargandoAgenda] = useState(false);
+  const [errorAgenda, setErrorAgenda] = useState("");
+  const [intentoAgenda, setIntentoAgenda] = useState(0);
 
   useEffect(() => {
     let sigueActivo = true;
@@ -109,14 +108,58 @@ function PaginaEditarCita() {
   ));
   const servicio = servicios.find((item) => item.id === Number(datos.servicioId));
   const empleadosDisponibles = useMemo(() => empleados.filter((empleado) =>
-    empleado.servicios?.some((item) => item.id === Number(datos.servicioId))
-  ), [datos.servicioId, empleados]);
+    empleado.activo &&
+    empleado.servicios?.some((item) => item.id === Number(datos.servicioId)) &&
+    (rol !== "Empleado" || Number(empleado.id) === Number(usuario?.empleado?.id))
+  ), [datos.servicioId, empleados, rol, usuario]);
   const adicionalesSeleccionados = adicionales.filter((adicional) =>
     datos.adicionalIds.includes(Number(adicional.id))
   );
   const costoAdicionales = adicionalesSeleccionados.reduce((total, adicional) => total + Number(adicional.precio), 0);
   const costoTotal = servicio ? Number(servicio.precioBase) + costoAdicionales : 0;
   const horaFin = calcularHoraFin(datos.horaInicio, servicio?.duracionMinutos);
+  const diaSeleccionado = datos.fecha ? nombreDia(datos.fecha) : "";
+  const horariosDelDia = agendaDia?.horarios?.filter((horario) =>
+    horario.activo && horario.diaSemana?.nombre?.normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase("es") === diaSeleccionado
+  ) || [];
+  const citasOcupadas = agendaDia?.citas?.filter((citaActual) =>
+    Number(citaActual.id) !== Number(cita?.id) &&
+    citaActual.estadoCita?.bloqueaDisponibilidad !== false
+  ) || [];
+  const horariosDisponibles = useMemo(() => obtenerHorariosDisponibles({
+    fecha: datos.fecha,
+    duracionMinutos: servicio?.duracionMinutos,
+    horarios: agendaDia?.horarios || [],
+    citas: agendaDia?.citas || [],
+    restricciones: agendaDia?.restricciones || [],
+    citaIdExcluir: cita?.id,
+  }), [agendaDia, cita?.id, datos.fecha, servicio]);
+
+  useEffect(() => {
+    if (!puedeEditar || !datos.empleadoId || !datos.fecha) {
+      setAgendaDia(null);
+      setErrorAgenda("");
+      setCargandoAgenda(false);
+      return undefined;
+    }
+
+    let sigueActivo = true;
+    setCargandoAgenda(true);
+    setErrorAgenda("");
+    obtenerAgendaEmpleado(Number(datos.empleadoId), datos.fecha)
+      .then((agenda) => { if (sigueActivo) setAgendaDia(agenda); })
+      .catch((errorConsulta) => {
+        if (sigueActivo) {
+          setAgendaDia(null);
+          setErrorAgenda(errorConsulta.message);
+        }
+      })
+      .finally(() => { if (sigueActivo) setCargandoAgenda(false); });
+
+    return () => { sigueActivo = false; };
+  }, [datos.empleadoId, datos.fecha, intentoAgenda, puedeEditar]);
 
   useEffect(() => {
     if (!cita || !puedeEditar || !servicio || !datos.empleadoId || !datos.fecha || !datos.horaInicio || !horaFin) {
@@ -229,6 +272,7 @@ function PaginaEditarCita() {
             <select id="edit-appointment-service" required value={datos.servicioId} onChange={(event) => {
               actualizarCampo("servicioId", event.target.value);
               actualizarCampo("empleadoId", "");
+              actualizarCampo("horaInicio", "");
             }}>
               <option value="">Selecciona un servicio</option>
               {servicios.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}
@@ -237,7 +281,10 @@ function PaginaEditarCita() {
 
           <div>
             <label htmlFor="edit-appointment-employee">Empleado <span className="register-required">*</span></label>
-            <select id="edit-appointment-employee" required disabled={!servicio} value={datos.empleadoId} onChange={(event) => actualizarCampo("empleadoId", event.target.value)}>
+            <select id="edit-appointment-employee" required disabled={!servicio} value={datos.empleadoId} onChange={(event) => {
+              actualizarCampo("empleadoId", event.target.value);
+              actualizarCampo("horaInicio", "");
+            }}>
               <option value="">Selecciona un empleado</option>
               {empleadosDisponibles.map((empleado) => <option key={empleado.id} value={empleado.id}>{nombreUsuario(empleado.usuario)}</option>)}
             </select>
@@ -247,13 +294,70 @@ function PaginaEditarCita() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="edit-appointment-date">Fecha <span className="register-required">*</span></label>
-              <input id="edit-appointment-date" type="date" min={fechaLocalHoy()} required value={datos.fecha} onChange={(event) => actualizarCampo("fecha", event.target.value)} />
+              <input id="edit-appointment-date" type="date" min={fechaLocalActual()} required value={datos.fecha} onChange={(event) => {
+                actualizarCampo("fecha", event.target.value);
+                actualizarCampo("horaInicio", "");
+              }} />
             </div>
             <div>
               <label htmlFor="edit-appointment-time">Hora de inicio <span className="register-required">*</span></label>
-              <input id="edit-appointment-time" type="time" step="900" required value={datos.horaInicio} onChange={(event) => actualizarCampo("horaInicio", event.target.value)} />
+              <select id="edit-appointment-time" required disabled={cargandoAgenda || !datos.empleadoId || !datos.fecha || !horariosDisponibles.length} value={datos.horaInicio} onChange={(event) => actualizarCampo("horaInicio", event.target.value)}>
+                <option value="">{cargandoAgenda ? "Consultando horarios…" : "Selecciona un horario disponible"}</option>
+                {horariosDisponibles.map((hora) => <option key={hora} value={hora}>{hora}</option>)}
+              </select>
+              {!cargandoAgenda && datos.empleadoId && datos.fecha && !errorAgenda && !horariosDisponibles.length && (
+                <p className="services-message">No hay horarios disponibles para esta fecha y servicio.</p>
+              )}
             </div>
           </div>
+
+          {datos.empleadoId && datos.fecha && (
+            <Card className="gap-4 border border-[var(--line)] bg-[#fffdfa] p-4 ring-0" aria-live="polite">
+              <div>
+                <h2 className="text-base font-semibold text-[var(--coffee)]">Agenda del empleado</h2>
+                <p className="text-sm text-[var(--muted)]">{mostrarFechaCita(datos.fecha)} · {servicio ? mostrarDuracion(servicio.duracionMinutos) : "Selecciona un servicio"}</p>
+              </div>
+              {cargandoAgenda ? (
+                <p role="status">Consultando horario, citas y restricciones…</p>
+              ) : errorAgenda ? (
+                <div className="services-error" role="alert">
+                  <p>No se pudo cargar la agenda: {errorAgenda}</p>
+                  <button type="button" onClick={() => setIntentoAgenda((actual) => actual + 1)}>Intentar de nuevo</button>
+                </div>
+              ) : agendaDia ? (
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <section>
+                    <h3 className="text-sm font-semibold">Horario de atención</h3>
+                    {horariosDelDia.length ? horariosDelDia.map((horario) => (
+                      <p key={horario.id}>{horario.horaInicio}–{horario.horaFin}</p>
+                    )) : <p>El establecimiento no atiende este día.</p>}
+                  </section>
+                  <section>
+                    <h3 className="text-sm font-semibold">Citas ocupadas</h3>
+                    {citasOcupadas.length ? citasOcupadas.map((citaOcupada) => (
+                      <p key={citaOcupada.id}>
+                        {citaOcupada.horaInicio}–{citaOcupada.horaFin} · {citaOcupada.servicio?.nombre || "Cita"} · {nombreUsuario(citaOcupada.cliente)}
+                      </p>
+                    )) : <p>Sin citas ocupadas.</p>}
+                  </section>
+                  <section>
+                    <h3 className="text-sm font-semibold">Restricciones</h3>
+                    {agendaDia.restricciones?.length ? agendaDia.restricciones.map((restriccion) => (
+                      <p key={restriccion.id}>
+                        {restriccion.todoElDia ? "Todo el día" : `${restriccion.horaInicio || "—"}–${restriccion.horaFin || "—"}`}
+                        {restriccion.motivo ? ` · ${restriccion.motivo}` : ""}
+                      </p>
+                    )) : <p>Sin restricciones.</p>}
+                  </section>
+                  <p className="sm:col-span-3" role="status">
+                    {horariosDisponibles.length
+                      ? `${horariosDisponibles.length} horarios de inicio disponibles para este servicio.`
+                      : "No hay horarios disponibles para completar este servicio en la fecha seleccionada."}
+                  </p>
+                </div>
+              ) : null}
+            </Card>
+          )}
 
           <fieldset className="grid gap-3">
             <legend className="text-sm font-semibold text-[var(--coffee)]">Servicios adicionales <span className="text-[var(--muted)]">(opcional)</span></legend>

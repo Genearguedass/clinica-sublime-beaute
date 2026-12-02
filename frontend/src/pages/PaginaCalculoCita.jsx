@@ -6,9 +6,16 @@ import { Card } from "../components/ui/card.jsx";
 import { consultarApi } from "../services/api.js";
 import { obtenerTokenSesion } from "../lib/session.js";
 import {
+  calcularHoraFin,
+  fechaLocalActual,
+  nombreDia,
+  obtenerHorariosDisponibles,
+} from "../lib/disponibilidadUtils.js";
+import {
   mostrarDuracion,
   mostrarPrecio,
 } from "../lib/servicioUtils.js";
+import { mostrarFechaCita } from "../lib/citaUtils.js";
 import {
   crearCita,
   consultarDisponibilidadCita,
@@ -21,40 +28,6 @@ import {
   obtenerServiciosAdicionales,
   obtenerUsuariosPorRol,
 } from "../services/catalogosService.js";
-
-function fechaLocalHoy() {
-  const hoy = new Date();
-  const anio = hoy.getFullYear();
-  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
-  const dia = String(hoy.getDate()).padStart(2, "0");
-  return `${anio}-${mes}-${dia}`;
-}
-
-function calcularHoraFin(horaInicio, duracionMinutos) {
-  if (!horaInicio || !duracionMinutos) return "";
-  const [horas, minutos] = horaInicio.split(":").map(Number);
-  const totalMinutos = horas * 60 + minutos + duracionMinutos;
-  if (totalMinutos >= 24 * 60) return "";
-  return `${String(Math.floor(totalMinutos / 60)).padStart(2, "0")}:${String(totalMinutos % 60).padStart(2, "0")}`;
-}
-
-function horaAMinutos(hora) {
-  if (!hora) return null;
-  const [horas, minutos] = hora.split(":").map(Number);
-  return horas * 60 + minutos;
-}
-
-function minutosAHora(minutos) {
-  return `${String(Math.floor(minutos / 60)).padStart(2, "0")}:${String(minutos % 60).padStart(2, "0")}`;
-}
-
-function nombreDia(fecha) {
-  return new Intl.DateTimeFormat("es-CR", { weekday: "long" })
-    .format(new Date(`${fecha}T12:00:00`))
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase("es");
-}
 
 function nombreUsuario(usuario = {}) {
   return [usuario.nombre, usuario.primerApellido, usuario.segundoApellido]
@@ -119,9 +92,12 @@ function PaginaCalculoCita() {
     : null;
   const empleadosDisponibles = useMemo(
     () => empleados.filter((empleado) =>
-      empleado.activo && empleado.servicios?.some((servicio) => servicio.id === Number(servicioId))
+      empleado.activo &&
+      empleado.servicios?.some((servicio) => servicio.id === Number(servicioId)) &&
+      (usuarioCreador?.rol?.nombre !== "Empleado" ||
+        Number(empleado.id) === Number(usuarioCreador.empleado?.id))
     ),
-    [empleados, servicioId]
+    [empleados, servicioId, usuarioCreador]
   );
   const empleadoId = watch("empleadoId");
   const fecha = watch("fecha");
@@ -143,45 +119,13 @@ function PaginaCalculoCita() {
       cita.estadoCita?.bloqueaDisponibilidad !== false
     ), [agendaDia]);
 
-  const horariosDisponibles = useMemo(() => {
-    if (!servicioSeleccionado || !agendaDia || !fecha || !empleadoId) return [];
-    const duracion = Number(servicioSeleccionado.duracionMinutos);
-    const ahora = new Date();
-    const minutoActual = ahora.getHours() * 60 + ahora.getMinutes();
-    const esHoy = fecha === fechaLocalHoy();
-    const bloqueos = [
-      ...citasOcupadas.map((cita) => ({
-        inicio: horaAMinutos(cita.horaInicio),
-        fin: horaAMinutos(cita.horaFin),
-      })),
-      ...restriccionesDia.map((restriccion) => ({
-        inicio: restriccion.todoElDia ? 0 : horaAMinutos(restriccion.horaInicio),
-        fin: restriccion.todoElDia ? 24 * 60 : horaAMinutos(restriccion.horaFin),
-      })),
-    ];
-    const disponibles = [];
-
-    for (const horario of horariosDelDia) {
-      const inicioHorario = horaAMinutos(horario.horaInicio);
-      const finHorario = horaAMinutos(horario.horaFin);
-      if (inicioHorario === null || finHorario === null) continue;
-      let inicio = Math.ceil(inicioHorario / 15) * 15;
-
-      while (inicio + duracion <= finHorario) {
-        const fin = inicio + duracion;
-        const ocupado = bloqueos.some((bloqueo) =>
-          bloqueo.inicio !== null && bloqueo.fin !== null &&
-          inicio < bloqueo.fin && fin > bloqueo.inicio
-        );
-        if (!ocupado && (!esHoy || inicio > minutoActual)) {
-          disponibles.push(minutosAHora(inicio));
-        }
-        inicio += 15;
-      }
-    }
-
-    return [...new Set(disponibles)];
-  }, [agendaDia, citasOcupadas, empleadoId, fecha, horariosDelDia, restriccionesDia, servicioSeleccionado]);
+  const horariosDisponibles = useMemo(() => obtenerHorariosDisponibles({
+    fecha,
+    duracionMinutos: servicioSeleccionado?.duracionMinutos,
+    horarios: horariosAtencion,
+    citas: citasOcupadas,
+    restricciones: restriccionesDia,
+  }), [citasOcupadas, fecha, horariosAtencion, restriccionesDia, servicioSeleccionado]);
 
   const horaSeleccionadaDisponible = horariosDisponibles.includes(horaInicio);
 
@@ -475,7 +419,7 @@ function PaginaCalculoCita() {
                 <input
                   id="appointment-date"
                   type="date"
-                  min={fechaLocalHoy()}
+                  min={fechaLocalActual()}
                   aria-required="true"
                   aria-invalid={Boolean(errors.fecha)}
                   {...register("fecha", { required: "Selecciona una fecha." })}
@@ -507,7 +451,7 @@ function PaginaCalculoCita() {
               <Card className="gap-3 border border-[var(--line)] bg-[#fffdfa] p-4 ring-0" aria-live="polite">
                 <div>
                   <h2 className="text-base font-semibold text-[var(--coffee)]">Disponibilidad del empleado</h2>
-                  <p className="text-sm text-[var(--muted)]">{fecha} · {servicioSeleccionado ? mostrarDuracion(servicioSeleccionado.duracionMinutos) : "Selecciona un servicio para calcular los espacios"}</p>
+                  <p className="text-sm text-[var(--muted)]">{mostrarFechaCita(fecha)} · {servicioSeleccionado ? mostrarDuracion(servicioSeleccionado.duracionMinutos) : "Selecciona un servicio para calcular los espacios"}</p>
                 </div>
                 {estadoDisponibilidad.cargando ? (
                   <p role="status">Consultando agenda, horario y restricciones…</p>
