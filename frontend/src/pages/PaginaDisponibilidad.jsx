@@ -153,10 +153,19 @@ function PaginaDisponibilidad() {
       } else if (!respuesta.disponible && restriccion) {
         detalle = `Se cruza con una restricción de ${restriccion.horaInicio} a ${restriccion.horaFin}${restriccion.motivo ? `: ${restriccion.motivo}` : ""}.`;
       } else if (!respuesta.disponible && respuesta.motivo?.includes("fuera del horario de atención")) {
-        const intervalosAtencion = horariosDelDia
+        const horariosOrdenados = [...horariosDelDia].sort((a, b) => a.horaInicio.localeCompare(b.horaInicio));
+        const primerHorario = horariosOrdenados[0];
+        const ultimoHorario = horariosOrdenados[horariosOrdenados.length - 1];
+        const intervalosAtencion = horariosOrdenados
           .map((horario) => `${horario.horaInicio} a ${horario.horaFin}`)
           .join(" y ");
-        detalle = `El intervalo solicitado, de ${horaInicio} a ${horaFin}, queda fuera del horario de atención. La clínica atiende de ${intervalosAtencion}.`;
+        if (horaInicio < primerHorario.horaInicio) {
+          detalle = `La clínica abre a las ${primerHorario.horaInicio}. El horario solicitado empieza a las ${horaInicio}.`;
+        } else if (horaFin > ultimoHorario.horaFin) {
+          detalle = `La clínica cierra a las ${ultimoHorario.horaFin}. El servicio terminaría a las ${horaFin}, después del cierre.`;
+        } else {
+          detalle = `El intervalo solicitado, de ${horaInicio} a ${horaFin}, queda fuera de los períodos de atención: ${intervalosAtencion}.`;
+        }
       }
 
       setResultado({ ...respuesta, consulta, detalle });
