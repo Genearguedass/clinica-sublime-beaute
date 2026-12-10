@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { obtenerTokenSesion } from "../lib/session.js";
 import { consultarApi } from "../services/api.js";
 
 function PaginaPerfil() {
   const [usuario, setUsuario] = useState(null);
   const [cargando, setCargando] = useState(() =>
-    Boolean(sessionStorage.getItem("tokenAcceso"))
+    Boolean(obtenerTokenSesion())
   );
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
-  const token = sessionStorage.getItem("tokenAcceso");
+  const token = obtenerTokenSesion();
 
   useEffect(() => {
     let sigueActivo = true;

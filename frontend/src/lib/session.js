@@ -2,17 +2,29 @@ const TOKEN_SESION = "tokenAcceso";
 const EVENTO_SESION = "sesion-actualizada";
 
 export function obtenerTokenSesion() {
-  return sessionStorage.getItem(TOKEN_SESION);
+  const token = localStorage.getItem(TOKEN_SESION);
+  if (token) return token;
+
+  // Conserva una sesión existente al actualizar desde sessionStorage.
+  const tokenAnterior = sessionStorage.getItem(TOKEN_SESION);
+  if (tokenAnterior) {
+    localStorage.setItem(TOKEN_SESION, tokenAnterior);
+    sessionStorage.removeItem(TOKEN_SESION);
+  }
+
+  return tokenAnterior;
 }
 
 // Guarda el token y avisa a los componentes que muestran el estado de sesión.
 export function guardarTokenSesion(token) {
-  sessionStorage.setItem(TOKEN_SESION, token);
+  localStorage.setItem(TOKEN_SESION, token);
+  sessionStorage.removeItem(TOKEN_SESION);
   window.dispatchEvent(new Event(EVENTO_SESION));
 }
 
 // Cierra la sesión y actualiza la barra de navegación.
 export function cerrarSesion() {
+  localStorage.removeItem(TOKEN_SESION);
   sessionStorage.removeItem(TOKEN_SESION);
   window.dispatchEvent(new Event(EVENTO_SESION));
 }
