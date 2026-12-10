@@ -1,3 +1,5 @@
+// Permite iniciar sesión y guardar la sesión recibida del API.
+
 import { Input } from "../components/ui/input.jsx";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -22,6 +24,7 @@ function PaginaInicioSesion() {
     const formulario = new FormData(event.currentTarget);
 
     try {
+      // El API comprueba las credenciales y devuelve el token de sesión.
       const resultado = await enviarApi("/usuarios/login", {
         correo: formulario.get("correo"),
         password: formulario.get("password"),
@@ -31,6 +34,7 @@ function PaginaInicioSesion() {
         throw new Error("El API no devolvió un token de sesión.");
       }
 
+      // El token se adjunta después a las solicitudes que requieren iniciar sesión.
       guardarTokenSesion(resultado.token);
       navigate("/", { replace: true });
     } catch (errorInicioSesion) {

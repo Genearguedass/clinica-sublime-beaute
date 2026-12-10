@@ -1,3 +1,5 @@
+// Asocia imágenes locales con las cuentas demo de empleados.
+
 import fotoAna from "../assets/empleada-ana.png";
 import fotoValeria from "../assets/empleada-valeria.png";
 import fotoCamila from "../assets/empleada-camila.png";

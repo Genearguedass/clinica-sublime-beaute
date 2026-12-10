@@ -1,3 +1,5 @@
+// Lista las citas que puede consultar el usuario según su rol.
+
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";

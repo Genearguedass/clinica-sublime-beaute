@@ -1,3 +1,5 @@
+// Define el selector reutilizable para formularios.
+
 import * as React from "react";
 import { cn } from "cn";
 

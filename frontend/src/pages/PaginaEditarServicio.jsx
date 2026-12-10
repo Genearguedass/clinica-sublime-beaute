@@ -1,3 +1,5 @@
+// Permite editar un servicio y reemplazar su imagen.
+
 import { Input } from "../components/ui/input.jsx";
 import { Select } from "../components/ui/select.jsx";
 import { Textarea } from "../components/ui/textarea.jsx";
@@ -60,6 +62,7 @@ function PaginaEditarServicio() {
         }
         if (sigueActivo) setAutorizado(true);
 
+        // Se carga el servicio actual junto con las especialidades disponibles para editarlo.
         const [datosServicio, datosEspecialidades] = await Promise.all([
           obtenerServicioPorId(id),
           obtenerEspecialidades(),
@@ -93,6 +96,7 @@ function PaginaEditarServicio() {
     }
 
     try {
+      // Sube la imagen nueva si se eligió una; de lo contrario conserva la actual.
       const nombreImagen = imagenNueva ? await subirImagen(imagenNueva) : servicio.imagen;
       await actualizarServicio(id, {
         ...datos,

@@ -1,3 +1,5 @@
+// Presenta fechas y motivos de restricciones en lenguaje claro.
+
 // Presenta fechas sin desfases por zona horaria.
 export function mostrarFechaRestriccion(fecha) {
   const [anio, mes, dia] = fecha.split("-").map(Number);

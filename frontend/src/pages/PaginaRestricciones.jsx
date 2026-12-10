@@ -1,3 +1,5 @@
+// Lista las restricciones de horario registradas.
+
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../components/ui/button.jsx";

@@ -1,3 +1,5 @@
+// Lista y ordena los horarios de atención registrados.
+
 import { useEffect, useMemo, useState } from "react";
 import { Badge } from "../components/ui/badge.jsx";
 import { Button } from "../components/ui/button.jsx";

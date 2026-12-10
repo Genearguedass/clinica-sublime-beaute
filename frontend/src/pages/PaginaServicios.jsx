@@ -1,3 +1,5 @@
+// Lista los servicios y permite ordenarlos y consultar su detalle.
+
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";

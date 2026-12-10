@@ -1,3 +1,5 @@
+// Muestra mensajes de carga, error, éxito o ausencia de datos.
+
 const estilosPorTipo = {
   informacion: "services-message",
   error: "services-message services-error",

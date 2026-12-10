@@ -1,3 +1,5 @@
+// Construye la barra de navegación según la sesión y el rol actual.
+
 import clinicLogo from "../assets/logo-clinica.png";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -28,6 +30,7 @@ function Navbar({ modulePages }) {
   useEffect(() => {
     let sigueActivo = true;
 
+    // Consulta el perfil para conocer los módulos que puede ver esta sesión.
     const actualizarSesion = async () => {
       const token = obtenerTokenSesion();
       setSesionActiva(Boolean(token));
@@ -54,6 +57,7 @@ function Navbar({ modulePages }) {
     };
   }, []);
 
+  // Cierra la sesión local y regresa a la portada.
   const handleCerrarSesion = () => {
     cerrarSesion();
     navigate("/");

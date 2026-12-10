@@ -1,3 +1,5 @@
+// Formulario para vincular una cuenta con especialidad y servicios.
+
 import { Checkbox } from "../components/ui/checkbox.jsx";
 import { Input } from "../components/ui/input.jsx";
 import { Select } from "../components/ui/select.jsx";
@@ -94,6 +96,7 @@ function PaginaCrearEmpleado() {
     (usuario) => usuario.activo && !usuario.empleado
   );
 
+  // Prepara la cuenta y el perfil para que el API registre al empleado.
   const onSubmit = async (datos) => {
     const datosEmpleado = {
       ...datos,

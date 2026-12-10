@@ -1,3 +1,5 @@
+// Organiza el contenido común: navegación, página y pie de página.
+
 import { useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";

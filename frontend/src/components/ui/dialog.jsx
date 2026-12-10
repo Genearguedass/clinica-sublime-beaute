@@ -1,3 +1,5 @@
+// Define las piezas reutilizables para mostrar ventanas modales.
+
 import * as React from "react"
 import { cn } from "cn"
 import { Dialog as DialogPrimitive } from "radix-ui"

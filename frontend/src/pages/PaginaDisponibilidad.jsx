@@ -1,3 +1,5 @@
+// Consulta si un servicio, profesional y horario están disponibles.
+
 import { Input } from "../components/ui/input.jsx";
 import { Select } from "../components/ui/select.jsx";
 import { useEffect, useMemo, useState } from "react";
@@ -67,6 +69,7 @@ function PaginaDisponibilidad() {
     return horario.activo && nombreHorario === nombreDia(fecha);
   });
 
+  // Carga catálogos, horarios y sesión para saber qué opciones puede consultar el usuario.
   useEffect(() => {
     let sigueActivo = true;
 
@@ -97,12 +100,14 @@ function PaginaDisponibilidad() {
     return () => { sigueActivo = false; };
   }, [intento]);
 
+  // Quita únicamente el resultado anterior para poder consultar otra vez.
   const limpiarResultado = () => {
     setResultado(null);
     setError("");
     setResumenAbierto(false);
   };
 
+  // Restablece todos los campos y el resultado de disponibilidad.
   const limpiarFormulario = () => {
     setServicioId("");
     setEmpleadoId("");
@@ -113,6 +118,7 @@ function PaginaDisponibilidad() {
     setResumenAbierto(false);
   };
 
+  // Valida los campos y consulta al API si el intervalo se puede reservar.
   const consultarDisponibilidad = async (event) => {
     event.preventDefault();
     limpiarResultado();
@@ -147,6 +153,7 @@ function PaginaDisponibilidad() {
         horaInicio,
         horaFin,
       };
+      // El API confirma si el espacio está libre; la agenda ayuda a explicar por qué no lo está.
       const [respuesta, agenda] = await Promise.all([
         consultarDisponibilidadCita({
           empleadoId: Number(empleadoId),

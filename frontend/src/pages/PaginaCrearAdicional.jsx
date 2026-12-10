@@ -1,3 +1,5 @@
+// Formulario para registrar un servicio adicional.
+
 import { Input } from "../components/ui/input.jsx";
 import { Textarea } from "../components/ui/textarea.jsx";
 import { useForm } from "react-hook-form";
@@ -29,6 +31,7 @@ function PaginaCrearAdicional() {
     },
   });
 
+  // Envía al API el nombre, la descripción y el precio del servicio adicional.
   const onSubmit = async (datos) => {
     try {
       await crearServicioAdicional(datos);

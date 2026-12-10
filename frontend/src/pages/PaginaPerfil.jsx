@@ -1,3 +1,5 @@
+// Muestra la información de la cuenta que inició sesión.
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { obtenerTokenSesion } from "../lib/session.js";

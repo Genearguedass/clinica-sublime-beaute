@@ -1,3 +1,5 @@
+// Presenta mensajes temporales para módulos aún no desarrollados.
+
 // Textos temporales para los módulos que todavía no tienen pantalla propia.
 const pageContent = {
   citas: {

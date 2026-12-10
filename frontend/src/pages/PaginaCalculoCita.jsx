@@ -1,3 +1,5 @@
+// Registra una cita y calcula costo, duración y disponibilidad.
+
 import { Checkbox } from "../components/ui/checkbox.jsx";
 import { Input } from "../components/ui/input.jsx";
 import { Select } from "../components/ui/select.jsx";
@@ -145,6 +147,7 @@ function PaginaCalculoCita() {
   }, [horaInicio, horariosDisponibles, setValue]);
 
   useEffect(() => {
+    // El API trae agenda y horarios; el frontend filtra aquí las restricciones del empleado y día.
     if (!empleadoId || !fecha) {
       setAgendaDia(null);
       setHorariosAtencion([]);
@@ -246,6 +249,7 @@ function PaginaCalculoCita() {
     };
   }, [intento, token]);
 
+  // Envía al API la cita con sus datos, adicionales, costo y duración.
   const onSubmit = async (datos) => {
     clearErrors("root.server");
     if (!estadoDisponibilidad.disponible || !horaSeleccionadaDisponible) {

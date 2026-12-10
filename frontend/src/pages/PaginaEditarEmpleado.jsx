@@ -1,3 +1,5 @@
+// Permite editar la especialidad, descripción y servicios del empleado.
+
 import { Checkbox } from "../components/ui/checkbox.jsx";
 import { Input } from "../components/ui/input.jsx";
 import { Select } from "../components/ui/select.jsx";
@@ -111,6 +113,7 @@ function PaginaEditarEmpleado() {
     return () => { sigueActivo = false; };
   }, [id, intento, reset, token]);
 
+  // Envía al API la especialidad, descripción y servicios asignados actualizados.
   const onSubmit = async (datos) => {
     try {
       await actualizarEmpleado(id, {

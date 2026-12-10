@@ -1,3 +1,5 @@
+// Muestra una salida clara cuando la ruta solicitada no existe.
+
 import { Link } from "react-router-dom";
 
 function PaginaNoEncontrada() {

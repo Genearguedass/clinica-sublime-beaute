@@ -1,3 +1,6 @@
+// Calcula fechas, horas y espacios disponibles sin consultar el API.
+
+// Devuelve la fecha de hoy en formato AAAA-MM-DD, según la hora local.
 export function fechaLocalActual() {
   const hoy = new Date();
   const anio = hoy.getFullYear();
@@ -6,6 +9,7 @@ export function fechaLocalActual() {
   return `${anio}-${mes}-${dia}`;
 }
 
+// Suma la duración al inicio y devuelve la hora final, o vacío si pasa de medianoche.
 export function calcularHoraFin(horaInicio, duracionMinutos) {
   if (!horaInicio || !duracionMinutos) return "";
   const [horas, minutos] = horaInicio.split(":").map(Number);
@@ -14,16 +18,19 @@ export function calcularHoraFin(horaInicio, duracionMinutos) {
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 
+// Convierte una hora HH:mm en minutos para poder comparar intervalos.
 export function horaAMinutos(hora) {
   if (!hora) return null;
   const [horas, minutos] = hora.split(":").map(Number);
   return horas * 60 + minutos;
 }
 
+// Convierte los minutos desde medianoche al formato HH:mm.
 export function minutosAHora(minutos) {
   return `${String(Math.floor(minutos / 60)).padStart(2, "0")}:${String(minutos % 60).padStart(2, "0")}`;
 }
 
+// Obtiene el nombre normalizado del día para compararlo con los horarios del API.
 export function nombreDia(fecha) {
   return new Intl.DateTimeFormat("es-CR", { weekday: "long" })
     .format(new Date(`${fecha}T12:00:00`))
@@ -32,6 +39,7 @@ export function nombreDia(fecha) {
     .toLocaleLowerCase("es");
 }
 
+// Genera horas de inicio que caben en el horario y no se cruzan con citas ni bloqueos.
 export function obtenerHorariosDisponibles({
   fecha,
   duracionMinutos,

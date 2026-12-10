@@ -1,3 +1,5 @@
+// Presenta la portada de la clínica y sus servicios destacados.
+
 import treatmentPhoto from "../assets/tratamiento-facial.png";
 
 import { Link } from "react-router-dom";

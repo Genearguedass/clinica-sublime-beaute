@@ -1,176 +1,179 @@
+// Agrupa las solicitudes del frontend para catálogos, agendas y citas.
+
 import { actualizarApi, consultarApi, enviarApi, modificarApi } from "./api.js";
 
-// Obtiene los servicios disponibles en el API.
+// GET /servicios: recibe la lista de servicios registrados.
 export function obtenerServicios() {
   return consultarApi("/servicios");
 }
 
-// Obtiene el detalle de un servicio mediante su identificador.
+// GET /servicios/:id: recibe un servicio y los datos asociados.
 export function obtenerServicioPorId(id) {
   return consultarApi(`/servicios/${id}`);
 }
 
-// Crea un servicio con los datos validados del formulario.
+// POST /servicios: envía los datos del servicio y el nombre de su imagen.
 export function crearServicio(datos) {
   return enviarApi("/servicios", datos);
 }
 
-// Actualiza todos los datos editables de un servicio.
+// PUT /servicios/:id: envía los campos editables del servicio.
 export function actualizarServicio(id, datos, token) {
   return actualizarApi(`/servicios/${id}`, datos, token);
 }
 
-// Activa o desactiva un servicio.
+// PATCH /servicios/:id/estado: envía { activo } y recibe el estado actualizado.
 export function cambiarEstadoServicio(id, activo, token) {
   return modificarApi(`/servicios/${id}/estado`, { activo }, token);
 }
 
-// Obtiene los servicios adicionales registrados.
+// GET /servicios-adicionales: recibe la lista de adicionales registrados.
 export function obtenerServiciosAdicionales() {
   return consultarApi("/servicios-adicionales");
 }
 
-// Obtiene el detalle de un servicio adicional mediante su identificador.
+// GET /servicios-adicionales/:id: recibe los datos de un adicional.
 export function obtenerServicioAdicionalPorId(id) {
   return consultarApi(`/servicios-adicionales/${id}`);
 }
 
-// Crea un servicio adicional en el API.
+// POST /servicios-adicionales: envía nombre, descripción y precio.
 export function crearServicioAdicional(datos) {
   return enviarApi("/servicios-adicionales", datos);
 }
 
-// Actualiza los datos editables de un servicio adicional.
+// PUT /servicios-adicionales/:id: envía los campos editables del adicional.
 export function actualizarServicioAdicional(id, datos, token) {
   return actualizarApi(`/servicios-adicionales/${id}`, datos, token);
 }
 
-// Activa o desactiva un servicio adicional.
+// PATCH /servicios-adicionales/:id/estado: envía { activo }.
 export function cambiarEstadoServicioAdicional(id, activo, token) {
   return modificarApi(`/servicios-adicionales/${id}/estado`, { activo }, token);
 }
 
-// Obtiene los empleados registrados.
+// GET /empleados: recibe perfiles de empleados y sus asignaciones.
 export function obtenerEmpleados() {
   return consultarApi("/empleados");
 }
 
-// Obtiene usuarios de un rol para ofrecer solo cuentas ya registradas.
+// GET /usuarios?rol=...: recibe cuentas del rol indicado, como Cliente o Empleado.
 export function obtenerUsuariosPorRol(rol) {
   return consultarApi(`/usuarios?rol=${encodeURIComponent(rol)}`);
 }
 
-// Obtiene el detalle de un empleado mediante su identificador.
+// GET /empleados/:id: recibe el perfil y los datos asociados al empleado.
 export function obtenerEmpleadoPorId(id) {
   return consultarApi(`/empleados/${id}`);
 }
 
-// Crea un empleado y asigna sus servicios.
+// POST /empleados: envía la cuenta, especialidad, datos del perfil y servicios asignados.
 export function crearEmpleado(datos) {
   return enviarApi("/empleados", datos);
 }
 
-// Actualiza los datos y reemplaza la asignación de servicios del empleado.
+// PUT /empleados/:id: envía los cambios y la lista de servicios asignados.
 export function actualizarEmpleado(id, datos, token) {
   return actualizarApi(`/empleados/${id}`, datos, token);
 }
 
-// Activa o desactiva un empleado.
+// PATCH /empleados/:id/estado: envía { activo } y recibe el estado actualizado.
 export function cambiarEstadoEmpleado(id, activo, token) {
   return modificarApi(`/empleados/${id}/estado`, { activo }, token);
 }
 
-// Consulta la agenda del empleado para una fecha específica.
+// GET /empleados/:id/agenda?fecha=...: recibe la agenda de ese empleado y día.
 export function obtenerAgendaEmpleado(id, fecha) {
   return consultarApi(`/empleados/${id}/agenda?fecha=${encodeURIComponent(fecha)}`);
 }
 
-// Consulta la agenda diaria con todas las citas y restricciones generales.
+// GET /citas/agenda-diaria?fecha=...: recibe citas, empleados y bloqueos generales.
 export function obtenerAgendaDiaria(fecha) {
   return consultarApi(`/citas/agenda-diaria?fecha=${encodeURIComponent(fecha)}`);
 }
 
-// Consulta citas y restricciones aplicables a la disponibilidad de un empleado.
+// GET /citas/agenda-empleado/:id?fecha=...: recibe citas y restricciones del empleado.
 export function obtenerAgendaDisponibilidadEmpleado(id, fecha) {
   return consultarApi(`/citas/agenda-empleado/${id}?fecha=${encodeURIComponent(fecha)}`);
 }
 
-// Obtiene los horarios de atención.
+// GET /horarios-atencion: recibe los rangos de atención registrados.
 export function obtenerHorarios() {
   return consultarApi("/horarios-atencion");
 }
 
-// Obtiene el detalle de un horario mediante su identificador.
+// GET /horarios-atencion/:id: recibe el horario y el día al que pertenece.
 export function obtenerHorarioPorId(id) {
   return consultarApi(`/horarios-atencion/${id}`);
 }
 
-// Obtiene las restricciones de horario.
+// GET /restricciones-horario: recibe las restricciones registradas.
 export function obtenerRestricciones() {
   return consultarApi("/restricciones-horario");
 }
 
-// Obtiene el detalle de una restricción mediante su identificador.
+// GET /restricciones-horario/:id: recibe una restricción y sus relaciones.
 export function obtenerRestriccionPorId(id) {
   return consultarApi(`/restricciones-horario/${id}`);
 }
 
-// Obtiene los roles definidos por el API.
+// GET /roles: recibe los roles disponibles en el API.
 export function obtenerRoles() {
   return consultarApi("/roles");
 }
 
-// Obtiene las especialidades definidas por el API.
+// GET /especialidades: recibe las especialidades registradas.
 export function obtenerEspecialidades() {
   return consultarApi("/especialidades");
 }
 
-// Obtiene los estados permitidos para las citas.
+// GET /estados-cita: recibe los estados que puede usar una cita.
 export function obtenerEstadosCita() {
   return consultarApi("/estados-cita");
 }
 
-// Obtiene las citas registradas para mostrarlas en el listado.
+// GET /citas: recibe la lista permitida para la sesión actual.
 export function obtenerCitas() {
   return consultarApi("/citas");
 }
 
-// Obtiene únicamente las citas del cliente seleccionado.
+// GET /citas/cliente/:id: recibe solo las citas del cliente indicado.
 export function obtenerCitasPorCliente(clienteId) {
   return consultarApi(`/citas/cliente/${clienteId}`);
 }
 
-// Obtiene únicamente las citas asignadas al empleado seleccionado.
+// GET /citas/empleado/:id: recibe solo las citas del empleado indicado.
 export function obtenerCitasPorEmpleado(empleadoId) {
   return consultarApi(`/citas/empleado/${empleadoId}`);
 }
 
-// Registra una cita con los costos y la duración calculados en el frontend.
+// POST /citas: envía cliente, servicio, empleado, horario, adicionales y totales calculados.
 export function crearCita(datos) {
   return enviarApi("/citas", datos);
 }
 
-// Obtiene el detalle de una cita mediante su identificador.
+// GET /citas/:id: recibe una cita con los datos necesarios para el detalle.
 export function obtenerCitaPorId(id) {
   return consultarApi(`/citas/${id}`);
 }
 
-// Cancela una cita con el motivo indicado.
+// PATCH /citas/:id/cancelar: envía { motivoCancelacion }.
 export function cancelarCita(id, motivoCancelacion, token) {
   return modificarApi(`/citas/${id}/cancelar`, { motivoCancelacion }, token);
 }
 
-// Cambia el estado de una cita al valor seleccionado.
+// PATCH /citas/:id/estado: envía { estadoCitaId }.
 export function cambiarEstadoCita(id, estadoCitaId, token) {
   return modificarApi(`/citas/${id}/estado`, { estadoCitaId: Number(estadoCitaId) }, token);
 }
 
-// Consulta si el intervalo solicitado está disponible antes de crear o actualizar una cita.
+// POST /citas/disponibilidad: envía empleado, servicio, fecha e intervalo;
+// recibe disponible y un motivo cuando el espacio no puede reservarse.
 export function consultarDisponibilidadCita(datos) {
   return enviarApi("/citas/disponibilidad", datos);
 }
 
-// Actualiza los datos editables de una cita.
+// PUT /citas/:id: envía los campos actualizados de la cita.
 export function actualizarCita(id, datos, token) {
   return actualizarApi(`/citas/${id}`, datos, token);
 }

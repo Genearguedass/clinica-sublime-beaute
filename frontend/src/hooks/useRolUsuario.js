@@ -1,3 +1,5 @@
+// Consulta el rol de la sesión actual para adaptar la interfaz.
+
 import { useEffect, useState } from "react";
 import { escucharCambiosSesion, obtenerTokenSesion } from "../lib/session.js";
 import { consultarApi } from "../services/api.js";
@@ -8,6 +10,7 @@ export function useRolUsuario() {
   useEffect(() => {
     let sigueActivo = true;
 
+    // Consulta el perfil y actualiza el rol al cambiar la sesión.
     const actualizarRol = async () => {
       const token = obtenerTokenSesion();
       if (!token) {

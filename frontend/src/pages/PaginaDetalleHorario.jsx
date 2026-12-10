@@ -1,3 +1,5 @@
+// Muestra el detalle y estado de un horario de atención.
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";

@@ -1,3 +1,5 @@
+// Restringe pantallas y registros según la sesión, el rol y la propiedad del recurso.
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Button } from "./ui/button.jsx";

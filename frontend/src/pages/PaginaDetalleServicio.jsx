@@ -1,3 +1,5 @@
+// Muestra la información, imagen y estado de un servicio.
+
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";
@@ -64,6 +66,7 @@ function PaginaDetalleServicio() {
     return () => { sigueActivo = false; };
   }, []);
 
+  // Pide al API activar o desactivar el servicio.
   const alternarEstado = async () => {
     const token = obtenerTokenSesion();
     setActualizandoEstado(true);

@@ -1,3 +1,5 @@
+// Evita que usuarios con sesión activa vuelvan a las pantallas de acceso.
+
 import { Navigate } from "react-router-dom";
 import { obtenerTokenSesion } from "../lib/session.js";
 

@@ -1,3 +1,5 @@
+// Formatea fechas, nombres, montos, duraciones y estados de citas.
+
 // Presenta fechas del API sin aplicar desfases por zona horaria.
 export function mostrarFechaCita(fecha) {
   if (!fecha) return "Fecha no disponible";

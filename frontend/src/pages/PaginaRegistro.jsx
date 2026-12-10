@@ -1,3 +1,5 @@
+// Registra una cuenta de cliente con los datos del formulario.
+
 import { Input } from "../components/ui/input.jsx";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
@@ -28,6 +30,7 @@ function PaginaRegistro() {
     },
   });
 
+  // Envía los datos de la cuenta nueva al endpoint de registro del API.
   const onSubmit = async (datos) => {
     clearErrors("root.server");
     const datosCliente = {

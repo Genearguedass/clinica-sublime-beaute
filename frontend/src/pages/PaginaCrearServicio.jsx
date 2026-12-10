@@ -1,3 +1,5 @@
+// Formulario para crear un servicio y subir su imagen.
+
 import { Input } from "../components/ui/input.jsx";
 import { Select } from "../components/ui/select.jsx";
 import { Textarea } from "../components/ui/textarea.jsx";
@@ -78,6 +80,7 @@ function PaginaCrearServicio() {
     }
 
     try {
+      // Se sube el archivo y se guarda en el servicio el nombre que devuelve el API.
       const nombreImagen = await subirImagen(imagen);
       await crearServicio({ ...datos, imagen: nombreImagen });
       navigate("/servicios", {

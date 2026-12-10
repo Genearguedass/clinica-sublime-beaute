@@ -1,3 +1,5 @@
+// Muestra el pie de página compartido con información de contacto.
+
 import { Link } from "react-router-dom";
 
 function Footer() {

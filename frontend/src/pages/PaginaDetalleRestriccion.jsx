@@ -1,3 +1,5 @@
+// Muestra el detalle de una restricción y a quién afecta.
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";

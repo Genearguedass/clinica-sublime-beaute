@@ -1,3 +1,5 @@
+// Define la casilla reutilizable para selecciones múltiples.
+
 import * as React from "react";
 import { cn } from "cn";
 

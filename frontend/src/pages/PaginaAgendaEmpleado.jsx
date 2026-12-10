@@ -1,3 +1,5 @@
+// Muestra la agenda propia del empleado para una fecha elegida.
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";

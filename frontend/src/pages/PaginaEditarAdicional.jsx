@@ -1,3 +1,5 @@
+// Permite editar los datos de un servicio adicional.
+
 import { Input } from "../components/ui/input.jsx";
 import { Textarea } from "../components/ui/textarea.jsx";
 import { useEffect, useState } from "react";
@@ -79,6 +81,7 @@ function PaginaEditarAdicional() {
     return () => { sigueActivo = false; };
   }, [id, intento, reset, token]);
 
+  // Envía al API los campos editados del servicio adicional.
   const onSubmit = async (datos) => {
     try {
       await actualizarServicioAdicional(id, {

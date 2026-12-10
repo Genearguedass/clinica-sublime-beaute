@@ -1,3 +1,5 @@
+// Muestra el perfil, servicios, citas y restricciones de un empleado.
+
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";
@@ -110,6 +112,7 @@ function PaginaDetalleEmpleado() {
     return () => { sigueActivo = false; };
   }, []);
 
+  // Pide al API activar o desactivar la cuenta del empleado.
   const alternarEstado = async () => {
     setActualizandoEstado(true);
     setErrorEstado("");

@@ -1,3 +1,5 @@
+// Valida un archivo de imagen y muestra una vista previa antes de subirlo.
+
 import { useEffect, useRef, useState } from "react";
 import { Button } from "./ui/button.jsx";
 

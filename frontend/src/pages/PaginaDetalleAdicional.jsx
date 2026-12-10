@@ -1,3 +1,5 @@
+// Muestra los datos de un adicional y sus acciones permitidas.
+
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";
@@ -62,6 +64,7 @@ function PaginaDetalleAdicional() {
     return () => { sigueActivo = false; };
   }, []);
 
+  // Pide al API activar o desactivar el servicio adicional.
   const alternarEstado = async () => {
     setActualizandoEstado(true);
     setErrorEstado("");

@@ -1,3 +1,5 @@
+// Define el campo de entrada reutilizable para formularios.
+
 import * as React from "react";
 import { cn } from "cn";
 

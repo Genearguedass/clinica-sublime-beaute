@@ -1,6 +1,9 @@
+// Guarda y recupera la sesión del navegador.
+
 const TOKEN_SESION = "tokenAcceso";
 const EVENTO_SESION = "sesion-actualizada";
 
+// Recupera el token y migra una sesión antigua si todavía estaba en sessionStorage.
 export function obtenerTokenSesion() {
   const token = localStorage.getItem(TOKEN_SESION);
   if (token) return token;
@@ -29,6 +32,7 @@ export function cerrarSesion() {
   window.dispatchEvent(new Event(EVENTO_SESION));
 }
 
+// Permite que la navegación se actualice cuando se inicia o se cierra sesión.
 export function escucharCambiosSesion(actualizar) {
   window.addEventListener(EVENTO_SESION, actualizar);
   return () => window.removeEventListener(EVENTO_SESION, actualizar);

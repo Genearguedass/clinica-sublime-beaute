@@ -1,3 +1,5 @@
+// Centraliza las solicitudes HTTP y el manejo de respuestas del API.
+
 // Dirección base del API; se puede cambiar con VITE_API_URL.
 export const URL_API = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
@@ -27,6 +29,7 @@ const etiquetasValidacion = {
   motivoCancelacion: "Motivo de cancelación",
 };
 
+// Convierte el formato de error del API en mensajes que los formularios pueden mostrar.
 function crearErrorApi(resultado, mensajeAlternativo) {
   const mensaje = resultado.message || mensajeAlternativo;
   const errores = resultado.validationErrors || resultado.detail?.validationErrors;
@@ -41,7 +44,8 @@ function crearErrorApi(resultado, mensajeAlternativo) {
   return new Error(`${mensaje}: ${detalles.join("; ")}`);
 }
 
-// Consulta el API y devuelve los datos o muestra el error recibido.
+// GET: consulta una ruta. El API suele responder { success, data };
+// esta función devuelve data y transforma los errores en excepciones.
 export async function consultarApi(ruta, token) {
   const encabezados = token
     ? { Authorization: `Bearer ${token}` }
@@ -60,7 +64,7 @@ export async function consultarApi(ruta, token) {
   return resultado.data ?? resultado;
 }
 
-// Envía datos al API y devuelve la respuesta recibida.
+// POST: envía un objeto JSON en el cuerpo y devuelve la respuesta data.
 export async function enviarApi(ruta, datos) {
   const respuesta = await fetch(`${URL_API}${ruta}`, {
     method: "POST",
@@ -77,7 +81,7 @@ export async function enviarApi(ruta, datos) {
   return resultado.data ?? resultado;
 }
 
-// Actualiza un recurso mediante PATCH usando la sesión activa.
+// PATCH: envía los campos de una acción parcial, junto con el token si existe.
 export async function modificarApi(ruta, datos, token) {
   const respuesta = await fetch(`${URL_API}${ruta}`, {
     method: "PATCH",
@@ -97,7 +101,7 @@ export async function modificarApi(ruta, datos, token) {
   return resultado.data ?? resultado;
 }
 
-// Actualiza completamente un recurso mediante PUT usando la sesión activa.
+// PUT: envía los campos editables para actualizar un recurso completo.
 export async function actualizarApi(ruta, datos, token) {
   const respuesta = await fetch(`${URL_API}${ruta}`, {
     method: "PUT",
@@ -117,7 +121,7 @@ export async function actualizarApi(ruta, datos, token) {
   return resultado.data ?? resultado;
 }
 
-// Sube una imagen y devuelve el nombre asignado por el API.
+// POST /images/upload: envía el archivo y recibe fileName para asociarlo al servicio.
 export async function subirImagen(archivo) {
   const formulario = new FormData();
   formulario.append("image", archivo);

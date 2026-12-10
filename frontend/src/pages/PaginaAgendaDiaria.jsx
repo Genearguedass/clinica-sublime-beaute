@@ -1,3 +1,5 @@
+// Muestra al administrador las citas, horarios y restricciones del día.
+
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";

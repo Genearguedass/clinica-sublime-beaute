@@ -1,3 +1,5 @@
+// Permite editar una cita y consultar la agenda del empleado.
+
 import { Checkbox } from "../components/ui/checkbox.jsx";
 import { Input } from "../components/ui/input.jsx";
 import { Select } from "../components/ui/select.jsx";
@@ -68,6 +70,7 @@ function PaginaEditarCita() {
   const [errorAgenda, setErrorAgenda] = useState("");
   const [intentoAgenda, setIntentoAgenda] = useState(0);
 
+  // Carga la cita y los catálogos para rellenar el formulario con los datos guardados.
   useEffect(() => {
     let sigueActivo = true;
 
@@ -75,7 +78,14 @@ function PaginaEditarCita() {
       setCargando(true);
       setError("");
       try {
-        const [datosCita, perfil, catalogoServicios, catalogoAdicionales, catalogoEmpleados, catalogoClientes] = await Promise.all([
+        const [
+          datosCita,
+          perfil,
+          catalogoServicios,
+          catalogoAdicionales,
+          catalogoEmpleados,
+          catalogoClientes,
+        ] = await Promise.all([
           obtenerCitaPorId(id),
           token ? consultarApi("/usuarios/perfil", token) : Promise.resolve(null),
           obtenerServicios(),
@@ -147,6 +157,7 @@ function PaginaEditarCita() {
     citaIdExcluir: cita?.id,
   }), [agendaDia, cita?.id, datos.fecha, servicio]);
 
+  // Al elegir otra fecha o empleado, se vuelve a consultar la agenda para validar el nuevo horario.
   useEffect(() => {
     if (!puedeEditar || !datos.empleadoId || !datos.fecha) {
       setAgendaDia(null);
@@ -204,12 +215,14 @@ function PaginaEditarCita() {
     return () => { sigueActivo = false; };
   }, [cita, datos.empleadoId, datos.fecha, datos.horaInicio, datos.servicioId, horaFin, id, puedeEditar, servicio]);
 
+  // Actualiza un campo y limpia su error para que el formulario muestre el nuevo valor.
   const actualizarCampo = (campo, valor) => {
     setDatos((actuales) => ({ ...actuales, [campo]: valor }));
     setErroresCampos((actuales) => ({ ...actuales, [campo]: "" }));
     setErrorGuardado("");
   };
 
+  // Recupera los valores originales de la cita y elimina errores de edición.
   const restablecerCambios = () => {
     setDatos({
       clienteId: String(cita.cliente?.id || ""),
@@ -225,6 +238,7 @@ function PaginaEditarCita() {
     setEstadoDisponibilidad({ cargando: false, disponible: null, motivo: "" });
   };
 
+  // Valida la nueva hora y envía los cambios de la cita al API.
   const enviarFormulario = async (event) => {
     event.preventDefault();
     setErrorGuardado("");
@@ -244,8 +258,11 @@ function PaginaEditarCita() {
       : "No hay horarios disponibles para esa fecha y tratamiento.";
     else if (!horaFin) nuevosErrores.horaInicio = `A las ${datos.horaInicio}, el tratamiento terminaría después de medianoche.`;
     if (!servicio && datos.servicioId) nuevosErrores.servicioId = "El tratamiento seleccionado ya no está disponible. Elige otro.";
-    if (observaciones && observaciones.length < 3) nuevosErrores.observaciones = "Escribe al menos 3 caracteres o deja las observaciones vacías.";
-    else if (observaciones.length > 500) nuevosErrores.observaciones = "Las observaciones no pueden superar los 500 caracteres.";
+    if (observaciones && observaciones.length < 3) {
+      nuevosErrores.observaciones = "Escribe al menos 3 caracteres o deja las observaciones vacías.";
+    } else if (observaciones.length > 500) {
+      nuevosErrores.observaciones = "Las observaciones no pueden superar los 500 caracteres.";
+    }
 
     setErroresCampos(nuevosErrores);
     if (Object.keys(nuevosErrores).length > 0) return;
@@ -279,10 +296,37 @@ function PaginaEditarCita() {
     }
   };
 
-  if (cargando) return <p className="services-message" role="status">Cargando cita y datos…</p>;
-  if (error) return <div className="services-page"><p className="services-message services-error" role="alert">No se pudo cargar la cita: {error}</p><Button asChild variant="outline"><Link to={`/citas/${id}`}>Volver al detalle</Link></Button></div>;
+  if (cargando) {
+    return <p className="services-message" role="status">Cargando cita y datos…</p>;
+  }
+
+  if (error) {
+    return (
+      <div className="services-page">
+        <p className="services-message services-error" role="alert">
+          No se pudo cargar la cita: {error}
+        </p>
+        <Button asChild variant="outline">
+          <Link to={`/citas/${id}`}>Volver al detalle</Link>
+        </Button>
+      </div>
+    );
+  }
+
   if (!cita) return <p className="services-message">No se encontró la cita solicitada.</p>;
-  if (!puedeEditar) return <div className="services-page"><p className="services-message">No tienes permiso para editar esta cita o su estado actual no permite cambios.</p><Button asChild variant="outline"><Link to={`/citas/${id}`}>Volver al detalle</Link></Button></div>;
+
+  if (!puedeEditar) {
+    return (
+      <div className="services-page">
+        <p className="services-message">
+          No tienes permiso para editar esta cita o su estado actual no permite cambios.
+        </p>
+        <Button asChild variant="outline">
+          <Link to={`/citas/${id}`}>Volver al detalle</Link>
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="services-page">
@@ -296,36 +340,72 @@ function PaginaEditarCita() {
         <form className="login-form service-create-form" noValidate onSubmit={enviarFormulario}>
           <div>
             <label htmlFor="edit-appointment-client">Cliente <span className="register-required">*</span></label>
-            <Select id="edit-appointment-client" required aria-invalid={Boolean(erroresCampos.clienteId)} aria-describedby={erroresCampos.clienteId ? "edit-appointment-client-error" : undefined} value={datos.clienteId} onChange={(event) => actualizarCampo("clienteId", event.target.value)}>
+            <Select
+              id="edit-appointment-client"
+              required
+              aria-invalid={Boolean(erroresCampos.clienteId)}
+              aria-describedby={erroresCampos.clienteId ? "edit-appointment-client-error" : undefined}
+              value={datos.clienteId}
+              onChange={(event) => actualizarCampo("clienteId", event.target.value)}
+            >
               <option value="">Selecciona un cliente</option>
-              {clientes.map((cliente) => <option key={cliente.id} value={cliente.id}>{nombreUsuario(cliente)} · {cliente.correo}</option>)}
+              {clientes.map((cliente) => (
+                <option key={cliente.id} value={cliente.id}>
+                  {nombreUsuario(cliente)} · {cliente.correo}
+                </option>
+              ))}
             </Select>
             <ErrorCampoCita id="edit-appointment-client-error" mensaje={erroresCampos.clienteId} />
           </div>
 
           <div>
             <label htmlFor="edit-appointment-service">Servicio principal <span className="register-required">*</span></label>
-            <Select id="edit-appointment-service" required aria-invalid={Boolean(erroresCampos.servicioId)} aria-describedby={erroresCampos.servicioId ? "edit-appointment-service-error" : undefined} value={datos.servicioId} onChange={(event) => {
-              actualizarCampo("servicioId", event.target.value);
-              actualizarCampo("empleadoId", "");
-              actualizarCampo("horaInicio", "");
-            }}>
+            <Select
+              id="edit-appointment-service"
+              required
+              aria-invalid={Boolean(erroresCampos.servicioId)}
+              aria-describedby={erroresCampos.servicioId ? "edit-appointment-service-error" : undefined}
+              value={datos.servicioId}
+              onChange={(event) => {
+                actualizarCampo("servicioId", event.target.value);
+                actualizarCampo("empleadoId", "");
+                actualizarCampo("horaInicio", "");
+              }}
+            >
               <option value="">Selecciona un servicio</option>
-              {servicios.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}
+              {servicios.map((item) => (
+                <option key={item.id} value={item.id}>{item.nombre}</option>
+              ))}
             </Select>
             <ErrorCampoCita id="edit-appointment-service-error" mensaje={erroresCampos.servicioId} />
           </div>
 
           <div>
             <label htmlFor="edit-appointment-employee">Empleado <span className="register-required">*</span></label>
-            <Select id="edit-appointment-employee" required aria-invalid={Boolean(erroresCampos.empleadoId)} aria-describedby={erroresCampos.empleadoId ? "edit-appointment-employee-error" : undefined} disabled={!servicio} value={datos.empleadoId} onChange={(event) => {
-              actualizarCampo("empleadoId", event.target.value);
-              actualizarCampo("horaInicio", "");
-            }}>
+            <Select
+              id="edit-appointment-employee"
+              required
+              aria-invalid={Boolean(erroresCampos.empleadoId)}
+              aria-describedby={erroresCampos.empleadoId ? "edit-appointment-employee-error" : undefined}
+              disabled={!servicio}
+              value={datos.empleadoId}
+              onChange={(event) => {
+                actualizarCampo("empleadoId", event.target.value);
+                actualizarCampo("horaInicio", "");
+              }}
+            >
               <option value="">Selecciona un empleado</option>
-              {empleadosDisponibles.map((empleado) => <option key={empleado.id} value={empleado.id}>{nombreUsuario(empleado.usuario)}</option>)}
+              {empleadosDisponibles.map((empleado) => (
+                <option key={empleado.id} value={empleado.id}>
+                  {nombreUsuario(empleado.usuario)}
+                </option>
+              ))}
             </Select>
-            {servicio && empleadosDisponibles.length === 0 && <p className="services-message">No hay empleados activos asignados a este servicio.</p>}
+            {servicio && empleadosDisponibles.length === 0 && (
+              <p className="services-message">
+                No hay empleados activos asignados a este servicio.
+              </p>
+            )}
             <ErrorCampoCita id="edit-appointment-employee-error" mensaje={erroresCampos.empleadoId} />
           </div>
 

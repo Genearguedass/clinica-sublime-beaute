@@ -1,3 +1,5 @@
+// Lista los empleados y muestra las acciones disponibles.
+
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";

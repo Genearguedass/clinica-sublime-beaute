@@ -1,3 +1,5 @@
+// Define las piezas reutilizables para construir tablas.
+
 import * as React from "react"
 import { cn } from "cn"
 

@@ -1,3 +1,5 @@
+// Muestra los datos de una cita y las acciones permitidas por rol.
+
 import { Select } from "../components/ui/select.jsx";
 import { Textarea } from "../components/ui/textarea.jsx";
 import { useEffect, useMemo, useState } from "react";
@@ -147,6 +149,7 @@ function PaginaDetalleCita() {
   );
   const esPersonalActual = ["Administrador", "Empleado"].includes(usuarioActual?.rol?.nombre);
 
+  // Envía al API el motivo de cancelación y luego cierra el formulario.
   const confirmarCancelacion = async (event) => {
     event.preventDefault();
     const motivo = motivoCancelacion.trim();
@@ -178,6 +181,7 @@ function PaginaDetalleCita() {
     }
   };
 
+  // Envía al API el nuevo estado de la cita elegido por el personal.
   const confirmarCambioEstado = async (event) => {
     event.preventDefault();
     if (!estadoSeleccionado) {

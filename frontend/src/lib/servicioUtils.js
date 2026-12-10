@@ -1,3 +1,5 @@
+// Elige imágenes locales y presenta precios y duraciones de servicios.
+
 import deepFacialCleansingPhoto from "../assets/limpieza-facial-profunda.png";
 import radiofrequencyFacialPhoto from "../assets/radiofrecuencia-facial.png";
 import relaxingMassagePhoto from "../assets/masaje-relajante.png";

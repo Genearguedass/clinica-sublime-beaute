@@ -1,3 +1,5 @@
+// Agrupa contenido dentro de una tarjeta reutilizable.
+
 import * as React from "react"
 import { cn } from "cn"
 
