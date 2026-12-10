@@ -121,8 +121,14 @@ function PaginaDetalleAdicional() {
             </div>
           </div>
         </Card>
-        {esAdmin && (
-          <div className="mt-6 flex flex-wrap gap-3">
+        </>
+      ) : (
+        <p className="services-message">No se encontró el servicio adicional solicitado.</p>
+      )}
+
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        {adicional && !cargando && !error && esAdmin && (
+          <>
             <Button asChild>
               <Link to={`/adicionales/${id}/editar`}>Editar servicio adicional</Link>
             </Button>
@@ -136,16 +142,12 @@ function PaginaDetalleAdicional() {
                 ? "Actualizando…"
                 : adicional.activo ? "Desactivar adicional" : "Activar adicional"}
             </Button>
-          </div>
+          </>
         )}
-        </>
-      ) : (
-        <p className="services-message">No se encontró el servicio adicional solicitado.</p>
-      )}
-
-      <Button asChild className="mt-6" variant="outline">
-        <Link to="/adicionales">Volver a servicios adicionales</Link>
-      </Button>
+        <Button asChild variant="outline">
+          <Link to="/adicionales">Volver a servicios adicionales</Link>
+        </Button>
+      </div>
     </div>
   );
 }

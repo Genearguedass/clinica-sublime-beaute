@@ -93,15 +93,19 @@ function PaginaCitas() {
         <p className="eyebrow">SUBLIME BEAUTÉ · AGENDA</p>
         <h1 id="appointments-title">Citas</h1>
         <p>Consulta las citas registradas y su estado actual.</p>
-        {puedeCrear && (
-          <Button asChild className="mt-5">
-            <Link to="/citas/calculo">Calcular costo y duración</Link>
-          </Button>
-        )}
-        {esAdmin && (
-          <Button asChild className="mt-5 ml-3" variant="outline">
-            <Link to="/agenda-diaria">Agenda diaria</Link>
-          </Button>
+        {(puedeCrear || esAdmin) && (
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            {puedeCrear && (
+              <Button asChild>
+                <Link to="/citas/calculo">Calcular costo y duración</Link>
+              </Button>
+            )}
+            {esAdmin && (
+              <Button asChild variant="outline">
+                <Link to="/agenda-diaria">Agenda diaria</Link>
+              </Button>
+            )}
+          </div>
         )}
       </section>
 
