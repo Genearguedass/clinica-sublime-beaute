@@ -11,6 +11,7 @@ function PaginaRegistro() {
     register,
     handleSubmit,
     getValues,
+    reset,
     setError,
     clearErrors,
     formState: { errors, isSubmitting },
@@ -225,9 +226,14 @@ function PaginaRegistro() {
               {errors.root.server.message}
             </p>
           )}
-          <Button className="mt-3 h-12 w-full" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Creando cuenta…" : "Crear cuenta"}
-          </Button>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <Button className="h-12 w-full" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Creando cuenta…" : "Crear cuenta"}
+            </Button>
+            <Button className="h-12 w-full" type="button" variant="outline" onClick={() => { reset(); clearErrors(); }} disabled={isSubmitting}>
+              Limpiar campos
+            </Button>
+          </div>
         </form>
         <p className="register-login-link">
           ¿Ya tienes una cuenta? <Link to="/login">Inicia sesión</Link>

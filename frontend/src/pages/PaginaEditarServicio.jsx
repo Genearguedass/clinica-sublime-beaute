@@ -23,6 +23,7 @@ function PaginaEditarServicio() {
   const [servicio, setServicio] = useState(null);
   const [especialidades, setEspecialidades] = useState([]);
   const [imagenNueva, setImagenNueva] = useState(null);
+  const [claveImagen, setClaveImagen] = useState(0);
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState("");
   const [autorizado, setAutorizado] = useState(false);
@@ -209,6 +210,7 @@ function PaginaEditarServicio() {
               onError={(event) => usarImagenLocalSiFalla(event, servicio)}
             />
             <CargadorImagen
+              key={claveImagen}
               id="imagen-servicio-edicion"
               required={!servicio.imagen}
               onImageChange={(archivo) => {
@@ -222,9 +224,25 @@ function PaginaEditarServicio() {
           </div>
 
           {errors.root?.server && <p className="register-field-error" role="alert">{errors.root.server.message}</p>}
-          <Button type="submit" disabled={isSubmitting || especialidades.length === 0}>
-            {isSubmitting ? "Guardando cambios…" : "Guardar cambios"}
-          </Button>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Button className="w-full" type="submit" disabled={isSubmitting || especialidades.length === 0}>
+              {isSubmitting ? "Guardando cambios…" : "Guardar cambios"}
+            </Button>
+            <Button
+              className="w-full"
+              type="button"
+              variant="outline"
+              disabled={isSubmitting}
+              onClick={() => {
+                reset();
+                clearErrors();
+                setImagenNueva(null);
+                setClaveImagen((actual) => actual + 1);
+              }}
+            >
+              Restablecer cambios
+            </Button>
+          </div>
         </form>
       </Card>
 

@@ -29,6 +29,7 @@ function PaginaEditarAdicional() {
     register,
     handleSubmit,
     reset,
+    clearErrors,
     setError,
     formState: { errors, isSubmitting },
   } = useForm({
@@ -162,9 +163,14 @@ function PaginaEditarAdicional() {
           </div>
 
           {errors.root?.server && <p className="register-field-error" role="alert">{errors.root.server.message}</p>}
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Guardando cambios…" : "Guardar cambios"}
-          </Button>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Button className="w-full" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Guardando cambios…" : "Guardar cambios"}
+            </Button>
+            <Button className="w-full" type="button" variant="outline" onClick={() => { reset(); clearErrors(); }} disabled={isSubmitting}>
+              Restablecer cambios
+            </Button>
+          </div>
         </form>
       </Card>
 

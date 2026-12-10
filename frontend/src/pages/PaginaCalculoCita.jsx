@@ -67,6 +67,7 @@ function PaginaCalculoCita() {
     watch,
     control,
     setValue,
+    reset,
     setError: setErrorFormulario,
     clearErrors,
     formState: { errors, isSubmitting },
@@ -592,9 +593,26 @@ function PaginaCalculoCita() {
               <p className="register-field-error" role="alert">{errors.root.server.message}</p>
             )}
             {error && <p className="register-field-error" role="alert">{error}</p>}
-            <Button type="submit" disabled={isSubmitting || clientes.length === 0 || !estadoPendiente}>
-              {isSubmitting ? "Guardando cita…" : "Registrar cita"}
-            </Button>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Button className="w-full" type="submit" disabled={isSubmitting || clientes.length === 0 || !estadoPendiente}>
+                {isSubmitting ? "Guardando cita…" : "Registrar cita"}
+              </Button>
+              <Button
+                className="w-full"
+                type="button"
+                variant="outline"
+                disabled={isSubmitting}
+                onClick={() => {
+                  reset();
+                  clearErrors();
+                  setAgendaDia(null);
+                  setRestriccionesDia([]);
+                  setEstadoDisponibilidad({ cargando: false, error: "", disponible: false });
+                }}
+              >
+                Limpiar campos
+              </Button>
+            </div>
           </form>
         </Card>
       )}

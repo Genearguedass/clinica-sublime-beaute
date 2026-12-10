@@ -210,6 +210,21 @@ function PaginaEditarCita() {
     setErrorGuardado("");
   };
 
+  const restablecerCambios = () => {
+    setDatos({
+      clienteId: String(cita.cliente?.id || ""),
+      servicioId: String(cita.servicio?.id || ""),
+      adicionalIds: (cita.adicionales || []).map((adicional) => Number(adicional.id)),
+      empleadoId: String(cita.empleado?.id || ""),
+      fecha: cita.fecha || "",
+      horaInicio: cita.horaInicio || "",
+      observaciones: cita.observaciones || "",
+    });
+    setErroresCampos({});
+    setErrorGuardado("");
+    setEstadoDisponibilidad({ cargando: false, disponible: null, motivo: "" });
+  };
+
   const enviarFormulario = async (event) => {
     event.preventDefault();
     setErrorGuardado("");
@@ -433,9 +448,14 @@ function PaginaEditarCita() {
             </p>
           )}
           {errorGuardado && <p className="register-field-error" role="alert">{errorGuardado}</p>}
-          <Button type="submit" disabled={guardando || estadoDisponibilidad.cargando || clientes.length === 0}>
-            {guardando ? "Guardando cambios…" : "Guardar cambios"}
-          </Button>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Button className="w-full" type="submit" disabled={guardando || estadoDisponibilidad.cargando || clientes.length === 0}>
+              {guardando ? "Guardando cambios…" : "Guardar cambios"}
+            </Button>
+            <Button className="w-full" type="button" variant="outline" onClick={restablecerCambios} disabled={guardando}>
+              Restablecer cambios
+            </Button>
+          </div>
         </form>
       </Card>
 

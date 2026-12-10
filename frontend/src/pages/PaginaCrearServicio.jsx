@@ -23,9 +23,11 @@ function PaginaCrearServicio() {
   const [errorEspecialidades, setErrorEspecialidades] = useState("");
   const [intento, setIntento] = useState(0);
   const [imagen, setImagen] = useState(null);
+  const [claveImagen, setClaveImagen] = useState(0);
   const {
     register,
     handleSubmit,
+    reset,
     setError,
     clearErrors,
     formState: { errors, isSubmitting },
@@ -221,6 +223,7 @@ function PaginaCrearServicio() {
           </div>
 
           <CargadorImagen
+            key={claveImagen}
             required
             onImageChange={(archivo) => {
               setImagen(archivo);
@@ -236,9 +239,25 @@ function PaginaCrearServicio() {
             </p>
           )}
 
-          <Button type="submit" disabled={isSubmitting || cargandoEspecialidades}>
-            {isSubmitting ? "Guardando servicio…" : "Crear servicio"}
-          </Button>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Button className="w-full" type="submit" disabled={isSubmitting || cargandoEspecialidades}>
+              {isSubmitting ? "Guardando servicio…" : "Crear servicio"}
+            </Button>
+            <Button
+              className="w-full"
+              type="button"
+              variant="outline"
+              disabled={isSubmitting}
+              onClick={() => {
+                reset();
+                clearErrors();
+                setImagen(null);
+                setClaveImagen((actual) => actual + 1);
+              }}
+            >
+              Limpiar campos
+            </Button>
+          </div>
         </form>
       </Card>
 

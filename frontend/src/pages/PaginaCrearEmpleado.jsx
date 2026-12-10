@@ -40,6 +40,7 @@ function PaginaCrearEmpleado() {
     register,
     handleSubmit,
     control,
+    reset,
     setError,
     formState: { errors, isSubmitting },
   } = useForm({
@@ -276,12 +277,18 @@ function PaginaCrearEmpleado() {
               </p>
             )}
 
-            <Button
-              type="submit"
-              disabled={isSubmitting || usuariosDisponibles.length === 0 || servicios.length === 0 || especialidades.length === 0}
-            >
-              {isSubmitting ? "Guardando empleado…" : "Crear empleado"}
-            </Button>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Button
+                className="w-full"
+                type="submit"
+                disabled={isSubmitting || usuariosDisponibles.length === 0 || servicios.length === 0 || especialidades.length === 0}
+              >
+                {isSubmitting ? "Guardando empleado…" : "Crear empleado"}
+              </Button>
+              <Button className="w-full" type="button" variant="outline" onClick={() => reset()} disabled={isSubmitting}>
+                Limpiar campos
+              </Button>
+            </div>
           </form>
         )}
       </Card>
