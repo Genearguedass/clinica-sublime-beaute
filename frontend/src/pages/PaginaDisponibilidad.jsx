@@ -1,3 +1,5 @@
+import { Input } from "../components/ui/input.jsx";
+import { Select } from "../components/ui/select.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
@@ -202,7 +204,7 @@ function PaginaDisponibilidad() {
           <form className="login-form service-create-form" noValidate onSubmit={consultarDisponibilidad}>
             <div>
               <label htmlFor="availability-service">Servicio</label>
-              <select id="availability-service" required value={servicioId} onChange={(event) => {
+              <Select id="availability-service" required value={servicioId} onChange={(event) => {
                 setServicioId(event.target.value);
                 setEmpleadoId("");
                 limpiarResultado();
@@ -211,11 +213,11 @@ function PaginaDisponibilidad() {
                 {servicios.map((servicio) => (
                   <option key={servicio.id} value={servicio.id}>{servicio.nombre}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label htmlFor="availability-employee">Empleado</label>
-              <select id="availability-employee" required value={empleadoId} disabled={!servicioId} onChange={(event) => {
+              <Select id="availability-employee" required value={empleadoId} disabled={!servicioId} onChange={(event) => {
                 setEmpleadoId(event.target.value);
                 limpiarResultado();
               }}>
@@ -225,7 +227,7 @@ function PaginaDisponibilidad() {
                     {[empleado.usuario?.nombre, empleado.usuario?.primerApellido].filter(Boolean).join(" ")}
                   </option>
                 ))}
-              </select>
+              </Select>
               {servicioId && !empleadosDisponibles.length && (
                 <p className="services-message">No hay empleados activos asignados a ese servicio.</p>
               )}
@@ -233,14 +235,14 @@ function PaginaDisponibilidad() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="availability-date">Fecha</label>
-                <input id="availability-date" type="date" min={fechaLocalHoy()} required value={fecha} onChange={(event) => {
+                <Input id="availability-date" type="date" min={fechaLocalHoy()} required value={fecha} onChange={(event) => {
                   setFecha(event.target.value);
                   limpiarResultado();
                 }} />
               </div>
               <div>
                 <label htmlFor="availability-time">Hora de inicio</label>
-                <input id="availability-time" type="time" required value={horaInicio} onChange={(event) => {
+                <Input id="availability-time" type="time" required value={horaInicio} onChange={(event) => {
                   setHoraInicio(event.target.value);
                   limpiarResultado();
                 }} />

@@ -1,3 +1,7 @@
+import { Checkbox } from "../components/ui/checkbox.jsx";
+import { Input } from "../components/ui/input.jsx";
+import { Select } from "../components/ui/select.jsx";
+import { Textarea } from "../components/ui/textarea.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
@@ -354,7 +358,7 @@ function PaginaCalculoCita() {
               <label htmlFor="appointment-client">
                 Cliente <span className="register-required">*</span>
               </label>
-              <select
+              <Select
                 id="appointment-client"
                 aria-required="true"
                 aria-invalid={Boolean(errors.clienteId)}
@@ -370,7 +374,7 @@ function PaginaCalculoCita() {
                     {nombreUsuario(cliente)} · {cliente.correo}
                   </option>
                 ))}
-              </select>
+              </Select>
               {errors.clienteId && <p className="register-field-error" role="alert">{errors.clienteId.message}</p>}
               {clientes.length === 0 && <p className="services-message">No hay clientes activos registrados.</p>}
             </div>
@@ -379,7 +383,7 @@ function PaginaCalculoCita() {
               <label htmlFor="appointment-service">
                 Servicio principal <span className="register-required">*</span>
               </label>
-              <select
+              <Select
                 id="appointment-service"
                 aria-required="true"
                 aria-invalid={Boolean(errors.servicioId)}
@@ -395,7 +399,7 @@ function PaginaCalculoCita() {
                     {servicio.nombre}
                   </option>
                 ))}
-              </select>
+              </Select>
               {errors.servicioId && (
                 <p className="register-field-error" role="alert">{errors.servicioId.message}</p>
               )}
@@ -405,7 +409,7 @@ function PaginaCalculoCita() {
               <label htmlFor="appointment-employee">
                 Empleado <span className="register-required">*</span>
               </label>
-              <select
+              <Select
                 id="appointment-employee"
                 disabled={!servicioSeleccionado}
                 aria-required="true"
@@ -422,7 +426,7 @@ function PaginaCalculoCita() {
                     {nombreUsuario(empleado.usuario)}
                   </option>
                 ))}
-              </select>
+              </Select>
               {errors.empleadoId && <p className="register-field-error" role="alert">{errors.empleadoId.message}</p>}
               {servicioSeleccionado && empleadosDisponibles.length === 0 && (
                 <p className="services-message">No hay empleados activos asignados a este servicio.</p>
@@ -432,7 +436,7 @@ function PaginaCalculoCita() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="appointment-date">Fecha <span className="register-required">*</span></label>
-                <input
+                <Input
                   id="appointment-date"
                   type="date"
                   min={fechaLocalActual()}
@@ -444,7 +448,7 @@ function PaginaCalculoCita() {
               </div>
               <div>
                 <label htmlFor="appointment-time">Hora de inicio <span className="register-required">*</span></label>
-                <select
+                <Select
                   id="appointment-time"
                   disabled={!servicioSeleccionado || !empleadoId || !fecha || estadoDisponibilidad.cargando || !estadoDisponibilidad.disponible || horariosDisponibles.length === 0}
                   aria-required="true"
@@ -458,7 +462,7 @@ function PaginaCalculoCita() {
                     {!empleadoId || !fecha ? "Selecciona empleado y fecha" : estadoDisponibilidad.cargando ? "Consultando disponibilidad…" : horariosDisponibles.length ? "Selecciona un horario disponible" : "No hay horarios disponibles"}
                   </option>
                   {horariosDisponibles.map((hora) => <option key={hora} value={hora}>{hora}</option>)}
-                </select>
+                </Select>
                 {errors.horaInicio && <p className="register-field-error" role="alert">{errors.horaInicio.message}</p>}
               </div>
             </div>
@@ -511,7 +515,7 @@ function PaginaCalculoCita() {
 
             <div>
               <label htmlFor="appointment-notes">Observaciones <span>(opcional)</span></label>
-              <textarea
+              <Textarea
                 id="appointment-notes"
                 rows={3}
                 maxLength={500}
@@ -540,7 +544,7 @@ function PaginaCalculoCita() {
                           className="flex items-center gap-2 rounded-md border border-[var(--line)] p-3 text-sm font-normal"
                           key={adicional.id}
                         >
-                          <input
+                          <Checkbox
                             type="checkbox"
                             checked={field.value.includes(adicional.id)}
                             onChange={(event) => {

@@ -1,3 +1,5 @@
+import { Select } from "../components/ui/select.jsx";
+import { Textarea } from "../components/ui/textarea.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { Badge } from "../components/ui/badge.jsx";
@@ -271,7 +273,7 @@ function PaginaDetalleCita() {
                 <label htmlFor="appointment-status" className="font-semibold">
                   Nuevo estado
                 </label>
-                <select
+                <Select
                   id="appointment-status"
                   required
                   value={estadoSeleccionado}
@@ -283,7 +285,7 @@ function PaginaDetalleCita() {
                   {opcionesEstado.map((estado) => (
                     <option key={estado.id} value={estado.id}>{estado.nombre}</option>
                   ))}
-                </select>
+                </Select>
                 {errorEstado && <p id="appointment-status-error" className="register-field-error" role="alert">{errorEstado}</p>}
                 <div className="flex flex-wrap gap-3">
                   <Button type="submit" disabled={actualizandoEstado || !estadoSeleccionado}>
@@ -334,7 +336,7 @@ function PaginaDetalleCita() {
                     <label htmlFor="cancellation-reason" className="font-semibold">
                       Motivo de cancelación
                     </label>
-                    <textarea
+                    <Textarea
                       id="cancellation-reason"
                       rows={3}
                       minLength={5}
