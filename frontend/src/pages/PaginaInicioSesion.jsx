@@ -1,6 +1,6 @@
 import { Input } from "../components/ui/input.jsx";
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import loginTreatmentPhoto from "../assets/tratamiento-estetico-login.png";
 import { Button } from "../components/ui/button.jsx";
 import { guardarTokenSesion } from "../lib/session.js";
@@ -8,6 +8,7 @@ import { enviarApi } from "../services/api.js";
 
 function PaginaInicioSesion() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState(() => location.state?.mensajeExito || "");
   const [hayError, setHayError] = useState(false);
@@ -31,7 +32,7 @@ function PaginaInicioSesion() {
       }
 
       guardarTokenSesion(resultado.token);
-      setMensaje("Inicio de sesión correcto. Tu sesión está activa.");
+      navigate("/", { replace: true });
     } catch (errorInicioSesion) {
       setHayError(true);
       setMensaje(errorInicioSesion.message);
