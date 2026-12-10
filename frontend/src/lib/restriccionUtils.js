@@ -50,8 +50,15 @@ export function obtenerDescripcionRestriccion(restriccion) {
 export function mostrarMotivoRestriccion(motivo) {
   if (!motivo) return "No se indicó un motivo.";
 
-  return motivo
-    .replace(/^\[SB-DEMO\]\s*/i, "")
+  return mostrarTextoDemostracion(motivo);
+}
+
+// Presenta notas demo sin la marca técnica que agrega la semilla de datos.
+export function mostrarTextoDemostracion(texto) {
+  if (!texto) return "";
+
+  return texto
+    .replace(/^\[SB-DEMO(?:-[^\]]+)?\]\s*/i, "")
     .replace(/\s+de demostración(?=[.!?]?\s*$)/i, "")
     .trim();
 }

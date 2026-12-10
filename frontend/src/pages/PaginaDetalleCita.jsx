@@ -22,6 +22,7 @@ import {
   mostrarMontoCita,
   obtenerNombreUsuario,
 } from "../lib/citaUtils.js";
+import { mostrarTextoDemostracion } from "../lib/restriccionUtils.js";
 import {
   cambiarEstadoCita,
   cancelarCita,
@@ -245,28 +246,93 @@ function PaginaDetalleCita() {
                 </ul>
               </div>
             )}
-            {cita.observaciones && <p>Observaciones: {cita.observaciones}</p>}
-            {cita.motivoCancelacion && <p>Motivo de cancelación: {cita.motivoCancelacion}</p>}
+            {cita.observaciones && <p>Observaciones: {mostrarTextoDemostracion(cita.observaciones)}</p>}
+            {cita.motivoCancelacion && <p>Motivo de cancelación: {mostrarTextoDemostracion(cita.motivoCancelacion)}</p>}
           </Card>
           {mensajeEstado && <p className="register-feedback mt-4" role="status">{mensajeEstado}</p>}
-          {puedeCambiarEstado && cita.estadoCita?.permiteEdicion && (
-            <Button asChild className="mt-6">
-              <Link to={`/citas/${id}/editar`}>Editar cita</Link>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            {puedeCambiarEstado && cita.estadoCita?.permiteEdicion && (
+              <Button asChild>
+                <Link to={`/citas/${id}/editar`}>Editar cita</Link>
+              </Button>
+            )}
+            {puedeCambiarEstado && opcionesEstado.length > 0 && !mostrarCambioEstado && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setErrorEstado("");
+                  setMostrarFormularioCancelacion(false);
+                  setMostrarCambioEstado(true);
+                }}
+              >
+                Cambiar estado
+              </Button>
+            )}
+            {puedeCancelar && (
+              <Dialog
+                open={mostrarFormularioCancelacion}
+                onOpenChange={setMostrarFormularioCancelacion}
+              >
+                <DialogTrigger asChild>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setErrorCancelacion("");
+                      setMostrarCambioEstado(false);
+                    }}
+                  >
+                    Cancelar cita
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Cancelar cita</DialogTitle>
+                    <DialogDescription>
+                      {esPersonalActual
+                        ? "Confirma que deseas cambiar el estado de esta cita a Cancelada."
+                        : "Indica el motivo para registrar la cancelación."}
+                    </DialogDescription>
+                  </DialogHeader>
+                  <form className="grid gap-3" onSubmit={confirmarCancelacion}>
+                    {!esPersonalActual && (
+                      <>
+                        <label htmlFor="cancellation-reason" className="font-semibold">
+                          Motivo de cancelación
+                        </label>
+                        <Textarea
+                          id="cancellation-reason"
+                          rows={3}
+                          minLength={5}
+                          maxLength={255}
+                          required
+                          value={motivoCancelacion}
+                          onChange={(event) => setMotivoCancelacion(event.target.value)}
+                          aria-invalid={Boolean(errorCancelacion)}
+                          aria-describedby={errorCancelacion ? "cancellation-error" : undefined}
+                          placeholder="Indica por qué se cancela la cita"
+                        />
+                        <p className="text-sm text-[var(--muted)]">Escribe entre 5 y 255 caracteres.</p>
+                      </>
+                    )}
+                    {errorCancelacion && <p id="cancellation-error" className="register-field-error" role="alert">{errorCancelacion}</p>}
+                    <DialogFooter>
+                      <Button type="submit" disabled={cancelando || (!esPersonalActual && motivoCancelacion.trim().length < 5)}>
+                        {cancelando ? "Cancelando…" : "Confirmar cancelación"}
+                      </Button>
+                      <DialogClose asChild>
+                        <Button type="button" variant="outline" disabled={cancelando}>
+                          Volver
+                        </Button>
+                      </DialogClose>
+                    </DialogFooter>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            )}
+            <Button asChild variant="outline">
+              <Link to="/citas">Volver a citas</Link>
             </Button>
-          )}
-          {puedeCambiarEstado && opcionesEstado.length > 0 && !mostrarCambioEstado && (
-            <Button
-              className="mt-6"
-              variant="outline"
-              onClick={() => {
-                setErrorEstado("");
-                setMostrarFormularioCancelacion(false);
-                setMostrarCambioEstado(true);
-              }}
-            >
-              Cambiar estado
-            </Button>
-          )}
+          </div>
           {puedeCambiarEstado && mostrarCambioEstado && (
             <Card className="mx-auto mt-5 w-full max-w-3xl gap-3 border border-[var(--line)] p-5">
               <form className="grid gap-3" onSubmit={confirmarCambioEstado}>
@@ -304,76 +370,16 @@ function PaginaDetalleCita() {
             </Card>
           )}
           {mensajeCancelacion && <p className="register-feedback mt-4" role="status">{mensajeCancelacion}</p>}
-          {puedeCancelar && (
-            <Dialog
-              open={mostrarFormularioCancelacion}
-              onOpenChange={setMostrarFormularioCancelacion}
-            >
-              <DialogTrigger asChild>
-                <Button
-                  className="mt-6"
-                  variant="outline"
-                  onClick={() => {
-                    setErrorCancelacion("");
-                    setMostrarCambioEstado(false);
-                  }}
-                >
-                  Cancelar cita
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Cancelar cita</DialogTitle>
-                  <DialogDescription>
-                    {esPersonalActual
-                      ? "Confirma que deseas cambiar el estado de esta cita a Cancelada."
-                      : "Indica el motivo para registrar la cancelación."}
-                  </DialogDescription>
-                </DialogHeader>
-                <form className="grid gap-3" onSubmit={confirmarCancelacion}>
-                {!esPersonalActual && (
-                  <>
-                    <label htmlFor="cancellation-reason" className="font-semibold">
-                      Motivo de cancelación
-                    </label>
-                    <Textarea
-                      id="cancellation-reason"
-                      rows={3}
-                      minLength={5}
-                      maxLength={255}
-                      required
-                      value={motivoCancelacion}
-                      onChange={(event) => setMotivoCancelacion(event.target.value)}
-                      aria-invalid={Boolean(errorCancelacion)}
-                      aria-describedby={errorCancelacion ? "cancellation-error" : undefined}
-                      placeholder="Indica por qué se cancela la cita"
-                    />
-                    <p className="text-sm text-[var(--muted)]">Escribe entre 5 y 255 caracteres.</p>
-                  </>
-                )}
-                {errorCancelacion && <p id="cancellation-error" className="register-field-error" role="alert">{errorCancelacion}</p>}
-                <DialogFooter>
-                  <Button type="submit" disabled={cancelando || (!esPersonalActual && motivoCancelacion.trim().length < 5)}>
-                    {cancelando ? "Cancelando…" : "Confirmar cancelación"}
-                  </Button>
-                  <DialogClose asChild>
-                    <Button type="button" variant="outline" disabled={cancelando}>
-                      Volver
-                    </Button>
-                  </DialogClose>
-                </DialogFooter>
-                </form>
-              </DialogContent>
-            </Dialog>
-          )}
         </>
       ) : (
         <p className="services-message">No se encontró la cita solicitada.</p>
       )}
 
-      <Button asChild className="mt-6" variant="outline">
-        <Link to="/citas">Volver a citas</Link>
-      </Button>
+      {!cita && (
+        <Button asChild className="mt-6" variant="outline">
+          <Link to="/citas">Volver a citas</Link>
+        </Button>
+      )}
     </div>
   );
 }

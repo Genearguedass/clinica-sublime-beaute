@@ -9,7 +9,7 @@ import {
   obtenerEmpleadoPorId,
   obtenerRestricciones,
 } from "../services/catalogosService.js";
-import { mostrarFechaRestriccion } from "../lib/restriccionUtils.js";
+import { mostrarFechaRestriccion, mostrarMotivoRestriccion } from "../lib/restriccionUtils.js";
 import { consultarApi } from "../services/api.js";
 import { obtenerTokenSesion } from "../lib/session.js";
 
@@ -70,9 +70,14 @@ function PaginaDetalleEmpleado() {
         if (!sigueActivo) return;
         setResumen({
           citas,
-          restricciones: restricciones.filter((restriccion) =>
-            restriccion.activo && Number(restriccion.empleado?.id ?? restriccion.empleadoId) === Number(id)
-          ),
+          restricciones: restricciones.filter((restriccion) => {
+            const empleadoRestriccionId = restriccion.empleado?.id ?? restriccion.empleadoId;
+            // También muestra los bloqueos generales, que afectan a este empleado.
+            return restriccion.activo && (
+              empleadoRestriccionId == null
+              || Number(empleadoRestriccionId) === Number(id)
+            );
+          }),
           cargando: false,
           error: "",
         });
@@ -203,9 +208,9 @@ function PaginaDetalleEmpleado() {
               <ul>
                 {resumen.restricciones.map((restriccion) => (
                   <li key={restriccion.id}>
-                    {mostrarFechaRestriccion(restriccion.fecha)} · {restriccion.todoElDia
+                    {restriccion.tipoRestriccion?.nombre || "Restricción"} · {mostrarFechaRestriccion(restriccion.fecha)} · {restriccion.todoElDia
                       ? "Todo el día"
-                      : `${restriccion.horaInicio || "—"}–${restriccion.horaFin || "—"}`} · {restriccion.motivo}
+                      : `${restriccion.horaInicio || "—"}–${restriccion.horaFin || "—"}`} · {mostrarMotivoRestriccion(restriccion.motivo)}
                   </li>
                 ))}
               </ul>
@@ -214,8 +219,14 @@ function PaginaDetalleEmpleado() {
             )}
           </div>
         </Card>
-        {esAdmin && (
-          <div className="mt-6 flex flex-wrap gap-3">
+        </>
+      ) : (
+        <p className="services-message">No se encontró el empleado solicitado.</p>
+      )}
+
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        {empleado && !cargando && !error && esAdmin && (
+          <>
             <Button asChild>
               <Link to={`/empleados/${id}/editar`}>Editar empleado</Link>
             </Button>
@@ -229,21 +240,17 @@ function PaginaDetalleEmpleado() {
                 ? "Actualizando…"
                 : empleado.activo ? "Desactivar empleado" : "Activar empleado"}
             </Button>
-          </div>
+          </>
         )}
-        </>
-      ) : (
-        <p className="services-message">No se encontró el empleado solicitado.</p>
-      )}
-
-      <Button asChild className="mt-6" variant="outline">
-        <Link to="/empleados">Volver a empleados</Link>
-      </Button>
-      {empleado && !cargando && !error && (esAdmin || idEmpleadoActual === Number(id)) && (
-        <Button asChild className="ml-3 mt-6">
-          <Link to={`/empleados/${id}/agenda`}>Consultar agenda</Link>
+        {empleado && !cargando && !error && (esAdmin || idEmpleadoActual === Number(id)) && (
+          <Button asChild>
+            <Link to={`/empleados/${id}/agenda`}>Consultar agenda</Link>
+          </Button>
+        )}
+        <Button asChild variant="outline">
+          <Link to="/empleados">Volver a empleados</Link>
         </Button>
-      )}
+      </div>
     </div>
   );
 }
