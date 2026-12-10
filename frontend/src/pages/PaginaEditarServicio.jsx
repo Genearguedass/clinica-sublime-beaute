@@ -7,7 +7,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
 import CargadorImagen from "../components/CargadorImagen.jsx";
-import { obtenerImagenServicio } from "../lib/servicioUtils.js";
+import { obtenerImagenServicio, usarImagenLocalSiFalla } from "../lib/servicioUtils.js";
 import { obtenerTokenSesion } from "../lib/session.js";
 import { consultarApi, subirImagen } from "../services/api.js";
 import { actualizarServicio, obtenerEspecialidades, obtenerServicioPorId } from "../services/catalogosService.js";
@@ -202,7 +202,12 @@ function PaginaEditarServicio() {
 
           <div className="grid gap-3">
             <p className="text-sm font-medium text-[var(--coffee)]">Imagen actual</p>
-            <img className="service-detail-image max-h-64 rounded-lg object-cover" src={obtenerImagenServicio(servicio)} alt={`Imagen actual de ${servicio.nombre}`} />
+            <img
+              className="service-detail-image max-h-64 rounded-lg object-cover"
+              src={obtenerImagenServicio(servicio)}
+              alt={`Imagen actual de ${servicio.nombre}`}
+              onError={(event) => usarImagenLocalSiFalla(event, servicio)}
+            />
             <CargadorImagen
               id="imagen-servicio-edicion"
               required={!servicio.imagen}

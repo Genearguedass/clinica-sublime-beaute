@@ -7,6 +7,7 @@ import {
   mostrarDuracion,
   mostrarPrecio,
   obtenerImagenServicio,
+  usarImagenLocalSiFalla,
 } from "../lib/servicioUtils.js";
 import { cambiarEstadoServicio, obtenerServicioPorId } from "../services/catalogosService.js";
 import { consultarApi } from "../services/api.js";
@@ -106,6 +107,7 @@ function PaginaDetalleServicio() {
             className="service-detail-image"
             src={obtenerImagenServicio(servicio)}
             alt={`Imagen de ${servicio.nombre}`}
+            onError={(event) => usarImagenLocalSiFalla(event, servicio)}
           />
           <div className="service-detail-content">
             <Badge

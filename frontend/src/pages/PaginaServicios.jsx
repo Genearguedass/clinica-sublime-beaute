@@ -7,6 +7,7 @@ import {
   mostrarDuracion,
   mostrarPrecio,
   obtenerImagenServicio,
+  usarImagenLocalSiFalla,
 } from "../lib/servicioUtils.js";
 import { obtenerServicios } from "../services/catalogosService.js";
 import { useRolUsuario } from "../hooks/useRolUsuario.js";
@@ -119,6 +120,7 @@ function PaginaServicios() {
                 className="service-detail-image"
                 src={obtenerImagenServicio(servicio)}
                 alt={`Imagen de ${servicio.nombre}`}
+                onError={(event) => usarImagenLocalSiFalla(event, servicio)}
               />
               <div className="service-detail-content">
                 <span className="service-detail-number">
