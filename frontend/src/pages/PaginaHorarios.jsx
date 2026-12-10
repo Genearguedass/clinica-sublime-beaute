@@ -22,8 +22,6 @@ function PaginaHorarios() {
   const [orden, setOrden] = useState("dia-asc");
   const horariosOrdenados = useMemo(() => [...horarios].sort((a, b) => {
     if (orden === "dia-desc") return Number(b.diaSemana?.numeroOrden || 0) - Number(a.diaSemana?.numeroOrden || 0);
-    if (orden === "hora-asc") return a.horaInicio.localeCompare(b.horaInicio);
-    if (orden === "hora-desc") return b.horaInicio.localeCompare(a.horaInicio);
     return Number(a.diaSemana?.numeroOrden || 0) - Number(b.diaSemana?.numeroOrden || 0);
   }), [horarios, orden]);
 
@@ -76,8 +74,6 @@ function PaginaHorarios() {
           >
             <option value="dia-asc">Día: lunes a domingo</option>
             <option value="dia-desc">Día: domingo a lunes</option>
-            <option value="hora-asc">Hora: más temprano</option>
-            <option value="hora-desc">Hora: más tarde</option>
           </select>
         </div>
       )}
