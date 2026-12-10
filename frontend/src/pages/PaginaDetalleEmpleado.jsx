@@ -10,6 +10,7 @@ import {
   obtenerRestricciones,
 } from "../services/catalogosService.js";
 import { mostrarFechaRestriccion, mostrarMotivoRestriccion } from "../lib/restriccionUtils.js";
+import { obtenerImagenEmpleado } from "../lib/empleadoUtils.js";
 import { consultarApi } from "../services/api.js";
 import { obtenerTokenSesion } from "../lib/session.js";
 
@@ -132,6 +133,7 @@ function PaginaDetalleEmpleado() {
   };
 
   const nombre = obtenerNombre(empleado?.usuario) || "Nombre no disponible";
+  const imagenEmpleado = obtenerImagenEmpleado(empleado);
 
   return (
     <div className="services-page">
@@ -154,8 +156,10 @@ function PaginaDetalleEmpleado() {
         {errorEstado && <p className="register-field-error mb-4" role="alert">{errorEstado}</p>}
         <Card className="employee-card mx-auto w-full max-w-3xl gap-0 py-0 ring-0">
           <div className="employee-card-heading">
-            <span className="employee-avatar" aria-hidden="true">
-              {nombre.charAt(0).toLocaleUpperCase("es")}
+            <span className={`employee-avatar ${imagenEmpleado ? "has-photo" : ""}`} aria-hidden="true">
+              {imagenEmpleado
+                ? <img className="employee-avatar-photo" src={imagenEmpleado} alt="" />
+                : nombre.charAt(0).toLocaleUpperCase("es")}
             </span>
             <Badge
               className={`service-status h-auto ${empleado.activo ? "is-active" : "is-inactive"}`}

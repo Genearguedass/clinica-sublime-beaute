@@ -5,6 +5,7 @@ import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
 import { obtenerEmpleados } from "../services/catalogosService.js";
 import { useRolUsuario } from "../hooks/useRolUsuario.js";
+import { obtenerImagenEmpleado } from "../lib/empleadoUtils.js";
 
 function PaginaEmpleados() {
   const location = useLocation();
@@ -117,6 +118,7 @@ function PaginaEmpleados() {
               usuario.segundoApellido,
             ].filter(Boolean).join(" ");
             const servicios = empleado.servicios || [];
+            const imagenEmpleado = obtenerImagenEmpleado(empleado);
 
             return (
               <Card
@@ -125,8 +127,10 @@ function PaginaEmpleados() {
                 key={empleado.id}
               >
                 <div className="employee-card-heading">
-                  <span className="employee-avatar" aria-hidden="true">
-                    {nombre ? nombre.charAt(0).toLocaleUpperCase("es") : "E"}
+                  <span className={`employee-avatar ${imagenEmpleado ? "has-photo" : ""}`} aria-hidden="true">
+                    {imagenEmpleado
+                      ? <img className="employee-avatar-photo" src={imagenEmpleado} alt="" />
+                      : nombre ? nombre.charAt(0).toLocaleUpperCase("es") : "E"}
                   </span>
                   <Badge
                     className={`service-status h-auto ${empleado.activo ? "is-active" : "is-inactive"}`}
