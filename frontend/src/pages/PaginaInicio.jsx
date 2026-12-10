@@ -1,8 +1,12 @@
 import treatmentPhoto from "../assets/tratamiento-facial.png";
 
 import { Link } from "react-router-dom";
+import { useRolUsuario } from "../hooks/useRolUsuario.js";
 
 function PaginaInicio() {
+  const rolUsuario = useRolUsuario();
+  const sesionActiva = Boolean(rolUsuario);
+
   return (
     <div className="home-page">
       {/* Presentación principal de la clínica. */}
@@ -15,7 +19,9 @@ function PaginaInicio() {
             opciones de atención de la clínica.
           </p>
           <div className="hero-actions">
-            <Link className="hero-link hero-link-primary" to="/servicios">Explorar tratamientos</Link>
+            <Link className="hero-link hero-link-primary" to={sesionActiva ? "/servicios" : "/login"}>
+              {sesionActiva ? "Explorar tratamientos" : "Iniciar sesión"}
+            </Link>
             <a className="hero-link hero-link-secondary" href="#clinica">Conocer la clínica</a>
           </div>
         </div>
