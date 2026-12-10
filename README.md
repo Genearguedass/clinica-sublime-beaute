@@ -90,10 +90,11 @@ La inicialización base del API crea la cuenta de administración:
 | Personal de demostración | `ana.vargas@sublimebeaute.test` | `SublimeDemo123` |
 | Personal de demostración | `valeria.rojas@sublimebeaute.test` | `SublimeDemo123` |
 | Personal de demostración | `camila.jimenez@sublimebeaute.test` | `SublimeDemo123` |
+| Cuenta de empleado para probar creación de perfil | `sofia.mora@sublimebeaute.test` | `SublimeDemo123` |
 | Cliente de demostración | `mariana.mendez@sublimebeaute.test` | `SublimeDemo123` |
 | Cliente de demostración | `isabella.vega@sublimebeaute.test` | `SublimeDemo123` |
 
-Las cuentas de empleados y clientes se crean al ejecutar el script de datos de demostración. Si una de esas cuentas ya existía, el script conserva su contraseña y la contraseña inicial de la tabla podría no aplicar.
+Las cuentas de empleados y clientes se crean al ejecutar el script de datos de demostración. La cuenta de Sofía inicia sin perfil de empleado para que el Administrador pueda asociarla desde el formulario de creación. Si una cuenta ya existía, el script conserva su contraseña y la contraseña inicial de la tabla podría no aplicar.
 
 ## Notas de solución
 

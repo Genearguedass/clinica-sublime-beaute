@@ -48,6 +48,15 @@ const empleadosBase = [
   { nombre: "Camila", primerApellido: "Jiménez", segundoApellido: "León", correo: "camila.jimenez@sublimebeaute.test", telefono: "88880003", codigo: "SB-DEMO-03", especialidad: "Medicina Estética", servicios: serviciosBase.slice(6, 9) },
 ];
 
+// Cuenta sin perfil para que el Administrador pueda probar la creación desde la interfaz.
+const cuentaEmpleadoDisponibleBase = {
+  nombre: "Sofía",
+  primerApellido: "Mora",
+  segundoApellido: "Rojas",
+  correo: "sofia.mora@sublimebeaute.test",
+  telefono: "88880004",
+};
+
 const clientesBase = [
   { nombre: "Mariana", primerApellido: "Méndez", segundoApellido: "Castro", correo: "mariana.mendez@sublimebeaute.test", telefono: "88881001" },
   { nombre: "Isabella", primerApellido: "Vega", segundoApellido: "Núñez", correo: "isabella.vega@sublimebeaute.test", telefono: "88881002" },
@@ -278,6 +287,17 @@ async function main() {
     empleados.push(await buscarOcrearEmpleado(datos, rolEmpleado.id, especialidad.id, passwordHash, servicios));
   }
 
+  // Esta cuenta queda disponible hasta que se asocie a un perfil desde el formulario.
+  const cuentaEmpleadoDisponible = await buscarOcrearUsuario(
+    cuentaEmpleadoDisponibleBase,
+    rolEmpleado.id,
+    passwordHash
+  );
+  const perfilCuentaDisponible = await prisma.empleado.findUnique({
+    where: { usuarioId: cuentaEmpleadoDisponible.id },
+    select: { id: true },
+  });
+
   const clientes = [];
   for (const datos of clientesBase) clientes.push(await buscarOcrearUsuario(datos, rolCliente.id, passwordHash));
 
@@ -356,6 +376,9 @@ async function main() {
 
   console.log("Datos de demostración de Sublime Beauté listos.");
   console.log("Se prepararon 3 empleados, 2 clientes, 9 servicios, 8 adicionales, horarios de los 7 días, 8 restricciones y 13 citas (4 pendientes, 4 confirmadas, 3 finalizadas y 2 canceladas).");
+  console.log(perfilCuentaDisponible
+    ? `La cuenta ${cuentaEmpleadoDisponible.correo} ya está asociada a un perfil de empleado.`
+    : `Cuenta de empleado disponible para crear desde la interfaz: ${cuentaEmpleadoDisponible.correo}`);
   console.log(`Contraseña de las cuentas de demostración: ${password}`);
 }
 
