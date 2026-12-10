@@ -1,3 +1,5 @@
+import { Input } from "../components/ui/input.jsx";
+import { Textarea } from "../components/ui/textarea.jsx";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/button.jsx";
@@ -56,7 +58,7 @@ function PaginaCrearAdicional() {
         >
           <div>
             <label htmlFor="addon-name">Nombre <span className="register-required">*</span></label>
-            <input
+            <Input
               id="addon-name"
               type="text"
               maxLength={120}
@@ -74,7 +76,7 @@ function PaginaCrearAdicional() {
 
           <div>
             <label htmlFor="addon-description">Descripción <span className="register-required">*</span></label>
-            <textarea
+            <Textarea
               id="addon-description"
               rows={4}
               maxLength={500}
@@ -92,7 +94,7 @@ function PaginaCrearAdicional() {
 
           <div>
             <label htmlFor="addon-price">Precio (₡) <span className="register-required">*</span></label>
-            <input
+            <Input
               id="addon-price"
               type="number"
               min="0"

@@ -1,3 +1,5 @@
+import { Input } from "../components/ui/input.jsx";
+import { Textarea } from "../components/ui/textarea.jsx";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -127,7 +129,7 @@ function PaginaEditarAdicional() {
         <form className="login-form service-create-form" noValidate onSubmit={handleSubmit(onSubmit)}>
           <div>
             <label htmlFor="edit-addon-name">Nombre <span className="register-required">*</span></label>
-            <input id="edit-addon-name" type="text" maxLength={120} aria-invalid={Boolean(errors.nombre)} {...register("nombre", {
+            <Input id="edit-addon-name" type="text" maxLength={120} aria-invalid={Boolean(errors.nombre)} {...register("nombre", {
               required: "El nombre es obligatorio.",
               minLength: { value: 3, message: "Escribe al menos 3 caracteres." },
               maxLength: { value: 120, message: "No superes los 120 caracteres." },
@@ -138,7 +140,7 @@ function PaginaEditarAdicional() {
 
           <div>
             <label htmlFor="edit-addon-description">Descripción <span className="register-required">*</span></label>
-            <textarea id="edit-addon-description" rows={4} maxLength={500} aria-invalid={Boolean(errors.descripcion)} {...register("descripcion", {
+            <Textarea id="edit-addon-description" rows={4} maxLength={500} aria-invalid={Boolean(errors.descripcion)} {...register("descripcion", {
               required: "La descripción es obligatoria.",
               minLength: { value: 10, message: "Escribe al menos 10 caracteres." },
               maxLength: { value: 500, message: "No superes los 500 caracteres." },
@@ -149,7 +151,7 @@ function PaginaEditarAdicional() {
 
           <div>
             <label htmlFor="edit-addon-price">Precio (₡) <span className="register-required">*</span></label>
-            <input id="edit-addon-price" type="number" min="0" max="99999999.99" step="0.01" aria-invalid={Boolean(errors.precio)} {...register("precio", {
+            <Input id="edit-addon-price" type="number" min="0" max="99999999.99" step="0.01" aria-invalid={Boolean(errors.precio)} {...register("precio", {
               required: "El precio es obligatorio.",
               valueAsNumber: true,
               min: { value: 0, message: "El precio debe ser igual o mayor que cero." },

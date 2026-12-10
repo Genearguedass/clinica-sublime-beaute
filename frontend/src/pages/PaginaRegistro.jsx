@@ -1,3 +1,4 @@
+import { Input } from "../components/ui/input.jsx";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import registrationPhoto from "../assets/tratamiento-estetico-login.png";
@@ -81,7 +82,7 @@ function PaginaRegistro() {
           <div className="register-fields">
             <div className="register-field">
               <label htmlFor="register-name">Nombre <span className="register-required">*</span></label>
-              <input
+              <Input
                 id="register-name"
                 type="text"
                 autoComplete="given-name"
@@ -99,7 +100,7 @@ function PaginaRegistro() {
             </div>
             <div className="register-field">
               <label htmlFor="register-first-surname">Primer apellido <span className="register-required">*</span></label>
-              <input
+              <Input
                 id="register-first-surname"
                 type="text"
                 autoComplete="family-name"
@@ -117,7 +118,7 @@ function PaginaRegistro() {
             </div>
             <div className="register-field">
               <label htmlFor="register-second-surname">Segundo apellido <span>(opcional)</span></label>
-              <input
+              <Input
                 id="register-second-surname"
                 type="text"
                 aria-invalid={Boolean(errors.segundoApellido)}
@@ -132,7 +133,7 @@ function PaginaRegistro() {
             </div>
             <div className="register-field">
               <label htmlFor="register-phone">Teléfono <span>(opcional)</span></label>
-              <input
+              <Input
                 id="register-phone"
                 type="tel"
                 autoComplete="tel"
@@ -152,7 +153,7 @@ function PaginaRegistro() {
             </div>
             <div className="register-field register-field-full">
               <label htmlFor="register-email">Correo electrónico <span className="register-required">*</span></label>
-              <input
+              <Input
                 id="register-email"
                 type="email"
                 autoComplete="email"
@@ -173,7 +174,7 @@ function PaginaRegistro() {
             </div>
             <div className="register-field">
               <label htmlFor="register-password">Contraseña <span className="register-required">*</span></label>
-              <input
+              <Input
                 id="register-password"
                 type="password"
                 autoComplete="new-password"
@@ -197,7 +198,7 @@ function PaginaRegistro() {
             </div>
             <div className="register-field">
               <label htmlFor="register-confirm-password">Confirmar contraseña <span className="register-required">*</span></label>
-              <input
+              <Input
                 id="register-confirm-password"
                 type="password"
                 autoComplete="new-password"

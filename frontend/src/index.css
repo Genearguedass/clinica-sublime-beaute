@@ -298,6 +298,59 @@ a {
   border-color: var(--rose);
   box-shadow: 0 0 0 3px rgba(185, 133, 131, .14);
 }
+.ui-input,
+.ui-select,
+.ui-textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  color: var(--coffee);
+  font: inherit;
+  font-size: 13px;
+}
+.ui-textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+.ui-input:focus-visible,
+.ui-select:focus-visible,
+.ui-textarea:focus-visible {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 3px rgba(185, 133, 131, .14);
+}
+.ui-input:disabled,
+.ui-select:disabled,
+.ui-textarea:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+.ui-input[aria-invalid="true"],
+.ui-select[aria-invalid="true"],
+.ui-textarea[aria-invalid="true"] {
+  border-color: #b66d68;
+}
+.ui-input[type="hidden"] {
+  display: none;
+}
+.service-create-form input.ui-checkbox,
+.ui-checkbox {
+  width: 1rem;
+  min-width: 1rem;
+  min-height: 1rem;
+  height: 1rem;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--rose);
+  cursor: pointer;
+}
+.ui-checkbox:disabled {
+  cursor: not-allowed;
+}
 .login-feedback {
   margin: 14px 0 0;
   padding: 10px 12px;

@@ -1,3 +1,6 @@
+import { Input } from "../components/ui/input.jsx";
+import { Select } from "../components/ui/select.jsx";
+import { Textarea } from "../components/ui/textarea.jsx";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
@@ -102,7 +105,7 @@ function PaginaCrearServicio() {
         >
           <div>
             <label htmlFor="service-name">Nombre <span className="register-required">*</span></label>
-            <input
+            <Input
               id="service-name"
               type="text"
               maxLength={120}
@@ -120,7 +123,7 @@ function PaginaCrearServicio() {
 
           <div>
             <label htmlFor="service-description">Descripción <span className="register-required">*</span></label>
-            <textarea
+            <Textarea
               id="service-description"
               rows={4}
               maxLength={500}
@@ -139,7 +142,7 @@ function PaginaCrearServicio() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="service-price">Precio base (₡) <span className="register-required">*</span></label>
-              <input
+              <Input
                 id="service-price"
                 type="number"
                 min="0.01"
@@ -160,7 +163,7 @@ function PaginaCrearServicio() {
 
             <div>
               <label htmlFor="service-duration">Duración (minutos) <span className="register-required">*</span></label>
-              <input
+              <Input
                 id="service-duration"
                 type="number"
                 min="15"
@@ -193,7 +196,7 @@ function PaginaCrearServicio() {
               </div>
             ) : especialidades.length > 0 ? (
               <>
-                <select
+                <Select
                   id="service-specialty"
                   aria-required="true"
                   aria-invalid={Boolean(errors.especialidadId)}
@@ -209,7 +212,7 @@ function PaginaCrearServicio() {
                       {especialidad.nombre}
                     </option>
                   ))}
-                </select>
+                </Select>
                 <ErrorCampo error={errors.especialidadId} />
               </>
             ) : (

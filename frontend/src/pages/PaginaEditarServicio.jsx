@@ -1,3 +1,6 @@
+import { Input } from "../components/ui/input.jsx";
+import { Select } from "../components/ui/select.jsx";
+import { Textarea } from "../components/ui/textarea.jsx";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -137,7 +140,7 @@ function PaginaEditarServicio() {
         <form className="login-form service-create-form" noValidate onSubmit={handleSubmit(onSubmit)}>
           <div>
             <label htmlFor="edit-service-name">Nombre <span className="register-required">*</span></label>
-            <input id="edit-service-name" type="text" maxLength={120} aria-invalid={Boolean(errors.nombre)} {...register("nombre", {
+            <Input id="edit-service-name" type="text" maxLength={120} aria-invalid={Boolean(errors.nombre)} {...register("nombre", {
               required: "El nombre es obligatorio.",
               minLength: { value: 3, message: "Escribe al menos 3 caracteres." },
               maxLength: { value: 120, message: "No superes los 120 caracteres." },
@@ -148,7 +151,7 @@ function PaginaEditarServicio() {
 
           <div>
             <label htmlFor="edit-service-description">Descripción <span className="register-required">*</span></label>
-            <textarea id="edit-service-description" rows={4} maxLength={500} aria-invalid={Boolean(errors.descripcion)} {...register("descripcion", {
+            <Textarea id="edit-service-description" rows={4} maxLength={500} aria-invalid={Boolean(errors.descripcion)} {...register("descripcion", {
               required: "La descripción es obligatoria.",
               minLength: { value: 10, message: "Escribe al menos 10 caracteres." },
               maxLength: { value: 500, message: "No superes los 500 caracteres." },
@@ -160,7 +163,7 @@ function PaginaEditarServicio() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="edit-service-price">Precio base (₡) <span className="register-required">*</span></label>
-              <input id="edit-service-price" type="number" min="0.01" max="99999999.99" step="0.01" aria-invalid={Boolean(errors.precioBase)} {...register("precioBase", {
+              <Input id="edit-service-price" type="number" min="0.01" max="99999999.99" step="0.01" aria-invalid={Boolean(errors.precioBase)} {...register("precioBase", {
                 required: "El precio es obligatorio.",
                 valueAsNumber: true,
                 min: { value: 0.01, message: "El precio debe ser mayor que cero." },
@@ -171,7 +174,7 @@ function PaginaEditarServicio() {
             </div>
             <div>
               <label htmlFor="edit-service-duration">Duración (minutos) <span className="register-required">*</span></label>
-              <input id="edit-service-duration" type="number" min="15" max="480" step="1" aria-invalid={Boolean(errors.duracionMinutos)} {...register("duracionMinutos", {
+              <Input id="edit-service-duration" type="number" min="15" max="480" step="1" aria-invalid={Boolean(errors.duracionMinutos)} {...register("duracionMinutos", {
                 required: "La duración es obligatoria.",
                 valueAsNumber: true,
                 min: { value: 15, message: "La duración mínima es 15 minutos." },
@@ -185,14 +188,14 @@ function PaginaEditarServicio() {
           <div>
             <label htmlFor="edit-service-specialty">Especialidad <span className="register-required">*</span></label>
             {especialidades.length ? (
-              <select id="edit-service-specialty" aria-invalid={Boolean(errors.especialidadId)} {...register("especialidadId", {
+              <Select id="edit-service-specialty" aria-invalid={Boolean(errors.especialidadId)} {...register("especialidadId", {
                 required: "Selecciona una especialidad.",
                 setValueAs: (valor) => Number(valor),
                 validate: (valor) => valor > 0 || "Selecciona una especialidad válida.",
               })}>
                 <option value="">Selecciona una especialidad</option>
                 {especialidades.map((especialidad) => <option key={especialidad.id} value={especialidad.id}>{especialidad.nombre}</option>)}
-              </select>
+              </Select>
             ) : <p className="services-message">No hay especialidades activas disponibles.</p>}
             <ErrorCampo error={errors.especialidadId} />
           </div>

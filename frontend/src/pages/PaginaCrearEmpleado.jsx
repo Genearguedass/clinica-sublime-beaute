@@ -1,3 +1,7 @@
+import { Checkbox } from "../components/ui/checkbox.jsx";
+import { Input } from "../components/ui/input.jsx";
+import { Select } from "../components/ui/select.jsx";
+import { Textarea } from "../components/ui/textarea.jsx";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
@@ -134,7 +138,7 @@ function PaginaCrearEmpleado() {
           >
             <div>
               <label htmlFor="employee-user">Cuenta de empleado <span className="register-required">*</span></label>
-              <select
+              <Select
                 id="employee-user"
                 aria-required="true"
                 aria-invalid={Boolean(errors.usuarioId)}
@@ -150,7 +154,7 @@ function PaginaCrearEmpleado() {
                     {nombreUsuario(usuario)} · {usuario.correo}
                   </option>
                 ))}
-              </select>
+              </Select>
               {usuariosDisponibles.length === 0 && (
                 <p className="register-field-error">No hay cuentas de empleado disponibles para asociar.</p>
               )}
@@ -159,7 +163,7 @@ function PaginaCrearEmpleado() {
 
             <div>
               <label htmlFor="employee-specialty">Especialidad <span className="register-required">*</span></label>
-              <select
+              <Select
                 id="employee-specialty"
                 aria-required="true"
                 aria-invalid={Boolean(errors.especialidadId)}
@@ -175,13 +179,13 @@ function PaginaCrearEmpleado() {
                     {especialidad.nombre}
                   </option>
                 ))}
-              </select>
+              </Select>
               <ErrorCampo error={errors.especialidadId} />
             </div>
 
             <div>
               <label htmlFor="employee-code">Código de empleado <span className="register-required">*</span></label>
-              <input
+              <Input
                 id="employee-code"
                 type="text"
                 minLength={3}
@@ -211,7 +215,7 @@ function PaginaCrearEmpleado() {
 
             <div>
               <label htmlFor="employee-description">Descripción <span>(opcional)</span></label>
-              <textarea
+              <Textarea
                 id="employee-description"
                 rows={3}
                 maxLength={500}
@@ -244,7 +248,7 @@ function PaginaCrearEmpleado() {
                           className="flex items-center gap-2 rounded-md border border-[var(--line)] p-3 text-sm font-normal"
                           key={servicio.id}
                         >
-                          <input
+                          <Checkbox
                             type="checkbox"
                             checked={field.value.includes(servicio.id)}
                             onChange={(event) => {

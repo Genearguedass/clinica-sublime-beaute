@@ -1,3 +1,4 @@
+import { Input } from "../components/ui/input.jsx";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import loginTreatmentPhoto from "../assets/tratamiento-estetico-login.png";
@@ -57,7 +58,7 @@ function PaginaInicioSesion() {
 
         <form className="login-form" onSubmit={handleSubmit}>
           <label htmlFor="login-email">Correo electrónico</label>
-          <input
+          <Input
             id="login-email"
             name="correo"
             type="email"
@@ -67,7 +68,7 @@ function PaginaInicioSesion() {
           />
 
           <label htmlFor="login-password">Contraseña</label>
-          <input
+          <Input
             id="login-password"
             name="password"
             type="password"
