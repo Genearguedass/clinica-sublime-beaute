@@ -14,11 +14,9 @@ function Navbar({ modulePages }) {
   const [sesionActiva, setSesionActiva] = useState(() => Boolean(obtenerTokenSesion()));
   const [rolUsuario, setRolUsuario] = useState(null);
   const currentPage = pathname === "/" ? "home" : pathname.split("/")[1];
-  const paginasPublicas = ["servicios", "adicionales", "horarios"];
-  const paginasConSesion = ["citas", "disponibilidad"];
+  const paginasConSesion = ["servicios", "adicionales", "horarios", "citas", "disponibilidad"];
   const paginasPersonal = ["empleados", "restricciones"];
   const paginasVisibles = modulePages.filter((page) => {
-    if (paginasPublicas.includes(page)) return true;
     if (paginasConSesion.includes(page)) return Boolean(rolUsuario);
     if (paginasPersonal.includes(page)) return ["Administrador", "Empleado"].includes(rolUsuario);
     return rolUsuario === "Administrador";
@@ -76,26 +74,23 @@ function Navbar({ modulePages }) {
         <NavLink to="/" end className={({ isActive }) => isActive ? "is-active" : ""}>
           Inicio
         </NavLink>
-        {currentPage !== "login" && (
-          <>
-            {/* Agrupa los módulos para mantener el menú compacto. */}
-            <details className="module-nav relative">
-              <summary className={moduloActivo ? "is-active" : ""}>
-                Módulos
-              </summary>
-              <div className="module-menu">
-                {paginasVisibles.map((page) => (
-                  <NavLink
-                    className={({ isActive }) => isActive ? "is-active" : ""}
-                    to={`/${page}`}
-                    key={page}
-                  >
-                    {page.charAt(0).toUpperCase() + page.slice(1)}
-                  </NavLink>
-                ))}
-              </div>
-            </details>
-          </>
+        {currentPage !== "login" && paginasVisibles.length > 0 && (
+          <details className="module-nav relative">
+            <summary className={moduloActivo ? "is-active" : ""}>
+              Módulos
+            </summary>
+            <div className="module-menu">
+              {paginasVisibles.map((page) => (
+                <NavLink
+                  className={({ isActive }) => isActive ? "is-active" : ""}
+                  to={`/${page}`}
+                  key={page}
+                >
+                  {page.charAt(0).toUpperCase() + page.slice(1)}
+                </NavLink>
+              ))}
+            </div>
+          </details>
         )}
         {sesionActiva ? (
           <>
