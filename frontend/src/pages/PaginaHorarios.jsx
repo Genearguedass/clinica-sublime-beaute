@@ -118,7 +118,7 @@ function PaginaHorarios() {
                     <Badge
                       className={horario.activo
                         ? "border-transparent bg-[#e6f2e9] text-[#3c7350]"
-                        : "border-transparent bg-[#f5e8e6] text-[#945d56]"}
+                        : "border-transparent bg-[#f5e8e6] text-[var(--rose-text)]"}
                       variant="secondary"
                     >
                       {horario.activo ? "Activo" : "Inactivo"}

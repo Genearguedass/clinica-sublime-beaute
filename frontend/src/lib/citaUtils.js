@@ -54,7 +54,7 @@ export function colorEstadoCita(estado = "") {
     case "finalizada":
       return "border-transparent bg-[#e6f2e9] text-[#3c7350]";
     case "cancelada":
-      return "border-transparent bg-[#f5e8e6] text-[#945d56]";
+      return "border-transparent bg-[#f5e8e6] text-[var(--rose-text)]";
     default:
       return "border-transparent bg-[#eee9e5] text-[#665a55]";
   }

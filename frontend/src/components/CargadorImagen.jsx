@@ -72,7 +72,7 @@ function CargadorImagen({ id = "imagen-servicio", onImageChange, required = fals
         aria-describedby={`${id}-ayuda`}
         aria-invalid={Boolean(error)}
         onChange={seleccionarImagen}
-        className="block w-full cursor-pointer rounded-md border border-[var(--line)] bg-[var(--card)] p-2 text-sm text-[var(--coffee)] file:mr-3 file:rounded-md file:border-0 file:bg-[var(--rose-soft)] file:px-3 file:py-2 file:text-sm file:font-medium file:text-[var(--coffee)]"
+        className="block w-full cursor-pointer rounded-md border border-[var(--control-border)] bg-[var(--card)] p-2 text-sm text-[var(--coffee)] file:mr-3 file:rounded-md file:border-0 file:bg-[var(--rose-soft)] file:px-3 file:py-2 file:text-sm file:font-medium file:text-[var(--coffee)]"
       />
       <p id={`${id}-ayuda`} className="text-xs text-[var(--muted)]">
         Formatos permitidos: JPG, PNG y WEBP. Tamaño máximo: 2 MB.
