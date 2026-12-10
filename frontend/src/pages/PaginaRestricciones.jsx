@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../components/ui/button.jsx";
 import {
+  mostrarMotivoRestriccion,
   mostrarFechaRestriccion,
+  obtenerDescripcionRestriccion,
   obtenerNombreEmpleado,
 } from "../lib/restriccionUtils.js";
 import { obtenerRestricciones } from "../services/catalogosService.js";
@@ -56,7 +58,7 @@ function PaginaRestricciones() {
       <section className="services-page-intro" aria-labelledby="restrictions-title">
         <p className="eyebrow">SUBLIME BEAUTÉ · ATENCIÓN</p>
         <h1 id="restrictions-title">Restricciones de horario</h1>
-        <p>Consulta los cierres y bloqueos registrados para la clínica.</p>
+        <p>Una restricción bloquea horarios para evitar nuevas citas. Puede afectar a una persona o a todo el establecimiento; estos registros son ejemplos de prueba.</p>
       </section>
 
       {!cargando && !error && restricciones.length > 0 && (
@@ -98,6 +100,7 @@ function PaginaRestricciones() {
                   {restriccion.activo ? "Activa" : "Inactiva"}
                 </span>
                 <h2>{restriccion.tipoRestriccion?.nombre || "Restricción"}</h2>
+                <p className="restriction-explanation">{obtenerDescripcionRestriccion(restriccion)}</p>
                 <p className="restriction-date">{mostrarFechaRestriccion(restriccion.fecha)}</p>
                 <p className="schedule-time">
                   {restriccion.todoElDia
@@ -106,7 +109,7 @@ function PaginaRestricciones() {
                 </p>
                 <div className="restriction-details">
                   <p><strong>Aplica a:</strong> {obtenerNombreEmpleado(restriccion.empleado)}</p>
-                  <p><strong>Motivo:</strong> {restriccion.motivo || "No se indicó un motivo."}</p>
+                  <p><strong>Motivo:</strong> {mostrarMotivoRestriccion(restriccion.motivo)}</p>
                 </div>
                 <Button asChild className="mt-4" variant="outline">
                   <Link to={`/restricciones/${restriccion.id}`}>Ver detalle</Link>

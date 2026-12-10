@@ -24,3 +24,34 @@ export function obtenerNombreEmpleado(empleado) {
     .filter(Boolean)
     .join(" ");
 }
+
+// Explica en lenguaje simple a quién deja sin disponibilidad cada tipo.
+export function obtenerDescripcionRestriccion(restriccion) {
+  const aplicaA = obtenerNombreEmpleado(restriccion.empleado);
+  const tipo = restriccion.tipoRestriccion?.nombre;
+
+  if (tipo === "Parcial por horas") {
+    return `Bloquea solo el intervalo indicado para ${aplicaA}.`;
+  }
+  if (tipo === "Específica de empleado") {
+    return `Solo ${aplicaA} no puede recibir citas durante este horario.`;
+  }
+  if (tipo === "General del establecimiento") {
+    return "El horario queda bloqueado para todo el establecimiento.";
+  }
+  if (tipo === "Día completo") {
+    return `Se bloquea toda la jornada para ${aplicaA}.`;
+  }
+
+  return `No se pueden agendar citas para ${aplicaA} durante la fecha y el horario indicados.`;
+}
+
+// Oculta las marcas técnicas que el seed agrega a los motivos de prueba.
+export function mostrarMotivoRestriccion(motivo) {
+  if (!motivo) return "No se indicó un motivo.";
+
+  return motivo
+    .replace(/^\[SB-DEMO\]\s*/i, "")
+    .replace(/\s+de demostración(?=[.!?]?\s*$)/i, "")
+    .trim();
+}

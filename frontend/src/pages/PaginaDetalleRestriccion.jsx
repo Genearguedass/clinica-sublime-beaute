@@ -4,7 +4,9 @@ import { Badge } from "../components/ui/badge.jsx";
 import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
 import {
+  mostrarMotivoRestriccion,
   mostrarFechaRestriccion,
+  obtenerDescripcionRestriccion,
   obtenerNombreEmpleado,
 } from "../lib/restriccionUtils.js";
 import { obtenerRestriccionPorId } from "../services/catalogosService.js";
@@ -44,7 +46,7 @@ function PaginaDetalleRestriccion() {
       <section className="services-page-intro" aria-labelledby="restriction-detail-title">
         <p className="eyebrow">SUBLIME BEAUTÉ · ATENCIÓN</p>
         <h1 id="restriction-detail-title">Detalle de la restricción</h1>
-        <p>Consulta la fecha, el horario y el motivo del bloqueo.</p>
+        <p>Consulta a quién afecta el bloqueo y qué horario impide reservar.</p>
       </section>
 
       {cargando ? (
@@ -64,6 +66,7 @@ function PaginaDetalleRestriccion() {
               {restriccion.activo ? "Activa" : "Inactiva"}
             </Badge>
           </div>
+          <p className="restriction-explanation">{obtenerDescripcionRestriccion(restriccion)}</p>
           <p className="restriction-date">{mostrarFechaRestriccion(restriccion.fecha)}</p>
           <p className="schedule-time">
             {restriccion.todoElDia
@@ -72,7 +75,7 @@ function PaginaDetalleRestriccion() {
           </p>
           <div className="restriction-details">
             <p><strong>Aplica a:</strong> {obtenerNombreEmpleado(restriccion.empleado)}</p>
-            <p><strong>Motivo:</strong> {restriccion.motivo || "No se indicó un motivo."}</p>
+            <p><strong>Motivo:</strong> {mostrarMotivoRestriccion(restriccion.motivo)}</p>
           </div>
         </Card>
       ) : (

@@ -691,6 +691,12 @@ a {
   font-size: 12px !important;
   text-transform: capitalize;
 }
+.restriction-explanation {
+  margin: 7px 0 10px !important;
+  color: var(--muted) !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
 .restriction-details {
   display: grid;
   gap: 7px;
