@@ -13,8 +13,12 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   --rose: #b98583;
+  --rose-text: #875653;
+  --rose-action: #8f5d5b;
+  --rose-action-hover: #754746;
   --rose-soft: #f3e8e5;
   --gold: #b9a16d;
+  --gold-text: #806535;
   --linen: #f6eee5;
   --line: #e8ded5;
   --muted: #756a64;
@@ -25,7 +29,7 @@
   --card-foreground: #3e322e;
   --popover: #fffdfa;
   --popover-foreground: #3e322e;
-  --primary: #b98583;
+  --primary: #8f5d5b;
   --primary-foreground: #fffdfa;
   --secondary: #f3e8e5;
   --secondary-foreground: #3e322e;
@@ -105,7 +109,7 @@ a {
   letter-spacing: .08em;
 }
 .brand-tagline {
-  color: var(--gold);
+  color: var(--gold-text);
   font-size: 9px;
   letter-spacing: .14em;
   text-transform: uppercase;
@@ -127,7 +131,7 @@ a {
   color: var(--coffee);
 }
 .site-nav a.login-nav-link:hover {
-  background: var(--rose);
+  background: var(--rose-action);
   color: #fff;
 }
 .site-nav .logout-nav-button {
@@ -459,7 +463,7 @@ a {
   text-align: center;
 }
 .register-login-link a {
-  color: #8e6662;
+  color: var(--rose-text);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -480,7 +484,7 @@ a {
 }
 .services-page-intro .eyebrow {
   margin-bottom: 10px;
-  color: var(--rose);
+  color: var(--rose-text);
 }
 .services-page-intro h1 {
   margin-bottom: 12px;
@@ -521,7 +525,7 @@ a {
   padding: 0 15px;
   border: 0;
   border-radius: 999px;
-  background: var(--rose);
+  background: var(--rose-action);
   color: #fff;
   cursor: pointer;
   font: inherit;
@@ -529,7 +533,7 @@ a {
   font-weight: 650;
 }
 .services-error button:hover {
-  background: #a77573;
+  background: var(--rose-action-hover);
 }
 .service-detail-card {
   flex: 0 1 calc((100% - 36px) / 3);
@@ -567,7 +571,7 @@ a {
   padding: 0 8px;
   border-radius: 999px;
   background: var(--rose-soft);
-  color: #9b6c66;
+  color: var(--rose-text);
   font-size: 11px;
   font-weight: 700;
 }
@@ -615,7 +619,7 @@ a {
   place-items: center;
   border-radius: 50%;
   background: var(--rose-soft);
-  color: #8e6662;
+  color: var(--rose-text);
   font-size: 18px;
   font-weight: 700;
 }
@@ -629,7 +633,7 @@ a {
 }
 .employee-specialty {
   margin-bottom: 10px;
-  color: #8e6662;
+  color: var(--rose-text);
   font-size: 12px;
   font-weight: 650;
 }
@@ -731,7 +735,7 @@ a {
 .services-back-link {
   display: inline-flex;
   margin-top: 24px;
-  color: #8e6662;
+  color: var(--rose-text);
   font-size: 13px;
   font-weight: 650;
 }
@@ -808,7 +812,7 @@ a {
   border: 1px solid #dfd1c4;
   border-radius: 50%;
   background: var(--linen);
-  color: #9b6c66;
+  color: var(--rose-text);
 }
 .profile-avatar svg {
   width: 30px;
@@ -819,7 +823,7 @@ a {
   padding: 5px 9px;
   border-radius: 999px;
   background: var(--rose-soft);
-  color: #8e6662;
+  color: var(--rose-text);
   font-size: 11px;
   font-weight: 700;
 }
@@ -842,7 +846,7 @@ a {
 }
 .profile-message button, .profile-message a {
   margin-right: 14px;
-  color: #8e6662;
+  color: var(--rose-text);
   font-weight: 650;
   text-decoration: underline;
 }
@@ -863,13 +867,13 @@ a {
   align-items: center;
   padding: 0 15px;
   border-radius: 999px;
-  background: var(--rose);
+  background: var(--rose-action);
   color: #fff;
   font-size: 12px;
   font-weight: 650;
 }
 .profile-login-link:hover {
-  background: #a77573;
+  background: var(--rose-action-hover);
 }
 .profile-details-heading .eyebrow {
   margin-bottom: 7px;
@@ -903,7 +907,7 @@ a {
 /* Portada e información principal de la clínica. */
 .eyebrow {
   margin-bottom: 12px;
-  color: var(--rose);
+  color: var(--rose-text);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .16em;
@@ -927,7 +931,7 @@ a {
   padding: clamp(24px, 4vw, 48px);
 }
 .hero-copy .eyebrow {
-  color: #9b756e;
+  color: var(--rose-text);
 }
 .hero-copy h1, .clinic-section h2 {
   max-width: 560px;
@@ -960,11 +964,11 @@ a {
   font-size: 12px;
 }
 .hero-link-primary {
-  background: var(--rose);
+  background: var(--rose-action);
   color: #fff;
 }
 .hero-link-primary:hover {
-  background: #a77573;
+  background: var(--rose-action-hover);
   transform: translateY(-2px);
 }
 .hero-link-secondary {
@@ -1041,7 +1045,7 @@ a {
   margin-bottom: 18px;
   border-radius: 50%;
   background: var(--rose-soft);
-  color: #9b6c66;
+  color: var(--rose-text);
   font-size: 11px;
   font-weight: 700;
 }
