@@ -3,6 +3,14 @@ import { Select } from "../components/ui/select.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "../components/ui/button.jsx";
 import { Card } from "../components/ui/card.jsx";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../components/ui/dialog.jsx";
 import { MensajeEstado } from "../components/ui/mensaje-estado.jsx";
 import { consultarDisponibilidadCita, obtenerEmpleados, obtenerServicios } from "../services/catalogosService.js";
 import { consultarApi } from "../services/api.js";
@@ -37,6 +45,7 @@ function PaginaDisponibilidad() {
   const [fecha, setFecha] = useState(fechaLocalHoy);
   const [horaInicio, setHoraInicio] = useState("");
   const [resultado, setResultado] = useState(null);
+  const [resumenAbierto, setResumenAbierto] = useState(false);
   const [usuarioActual, setUsuarioActual] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [consultando, setConsultando] = useState(false);
@@ -91,6 +100,17 @@ function PaginaDisponibilidad() {
   const limpiarResultado = () => {
     setResultado(null);
     setError("");
+    setResumenAbierto(false);
+  };
+
+  const limpiarFormulario = () => {
+    setServicioId("");
+    setEmpleadoId("");
+    setFecha(fechaLocalHoy());
+    setHoraInicio("");
+    setResultado(null);
+    setError("");
+    setResumenAbierto(false);
   };
 
   const consultarDisponibilidad = async (event) => {
@@ -173,6 +193,7 @@ function PaginaDisponibilidad() {
       }
 
       setResultado({ ...respuesta, consulta, detalle });
+      setResumenAbierto(respuesta.disponible);
     } catch (errorConsulta) {
       setError(errorConsulta.message);
     } finally {
@@ -251,14 +272,19 @@ function PaginaDisponibilidad() {
             <p>Duración: <strong>{servicioSeleccionado ? mostrarDuracion(servicioSeleccionado.duracionMinutos) : "—"}</strong></p>
             <p>Hora de finalización: <strong>{horaFin || "—"}</strong></p>
             {error && <MensajeEstado tipo="error">{error}</MensajeEstado>}
-            <Button type="submit" disabled={consultando || cargando || !servicios.length}>
-              {consultando ? "Consultando…" : "Consultar horario"}
-            </Button>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Button className="w-full" type="submit" disabled={consultando || cargando || !servicios.length}>
+                {consultando ? "Consultando…" : "Consultar horario"}
+              </Button>
+              <Button className="w-full" type="button" variant="outline" onClick={limpiarFormulario} disabled={consultando}>
+                Limpiar formulario
+              </Button>
+            </div>
           </form>
         </Card>
       )}
 
-      {resultado && (
+      {resultado && (!resultado.disponible || !resumenAbierto) && (
         <MensajeEstado tipo={resultado.disponible ? "exito" : "error"} className="mx-auto mt-5 max-w-2xl">
           <div className="grid gap-1">
             <p className="font-semibold">
@@ -271,6 +297,40 @@ function PaginaDisponibilidad() {
           </div>
         </MensajeEstado>
       )}
+
+      <Dialog open={resumenAbierto} onOpenChange={setResumenAbierto}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Horario disponible</DialogTitle>
+            <DialogDescription>
+              El horario está libre. Esta consulta no reserva la cita.
+            </DialogDescription>
+          </DialogHeader>
+          {resultado?.consulta && (
+            <dl className="grid gap-3 rounded-lg border border-[var(--line)] bg-[#fffdfa] p-4">
+              <div>
+                <dt className="text-sm text-[var(--muted)]">Servicio</dt>
+                <dd className="font-medium text-[var(--coffee)]">{resultado.consulta.servicio}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-[var(--muted)]">Profesional</dt>
+                <dd className="font-medium text-[var(--coffee)]">{resultado.consulta.empleado}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-[var(--muted)]">Fecha</dt>
+                <dd className="font-medium text-[var(--coffee)]">{mostrarFechaCita(resultado.consulta.fecha)}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-[var(--muted)]">Horario</dt>
+                <dd className="font-medium text-[var(--coffee)]">{resultado.consulta.horaInicio}–{resultado.consulta.horaFin}</dd>
+              </div>
+            </dl>
+          )}
+          <DialogFooter>
+            <Button type="button" onClick={limpiarFormulario}>Aceptar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
